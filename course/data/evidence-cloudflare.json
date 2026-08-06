@@ -1,0 +1,359 @@
+{
+  "_note": "CH7–CH9 的 Cloudflare Workers 單元時效查核。所有結論都在 2026-08-06 以 WebFetch 實際抓取 developers.cloudflare.com 現行頁面逐條比對，引用連結可自行複驗。ch8-u4 由主控另行查核，不在本檔。",
+  "conditions": [
+    {
+      "unit": "ch7-u1",
+      "name": "Workers 是什麼：邊緣執行，以及它跟 Node.js 的差別",
+      "evidence_grade": "current",
+      "summary": "「Workers 跑在 V8 isolate 而不是容器」這個心智模型在 2026 年完全成立，官方文件講的還是同一套。要修正的是期待值：官方從頭到尾沒有講過「0ms 冷啟動」，只說 isolate 啟動比 Node process 快約一百倍、記憶體少一個數量級，並且「消除了虛擬機模型的冷啟動」。另外「Workers 不是 Node.js」不是修辭，是每天都會撞到的實務限制。",
+      "official": "官方 How Workers works 說 V8 負責調度 isolate（輕量執行環境），「單一 runtime 實例可以跑數百到數千個 isolate」，程式碼跑在「數百個地點、數千台機器」的全球網路上。要用 Node.js API 必須在設定檔加 compatibility_flags: [\"nodejs_compat\"]，且 compatibility_date 必須是 2024-09-23 或更新。官方目前列出 28 個 Node.js API 分類，其中 Console、DNS、Module、OS、Performance hooks、Test runner、TLS/SSL 只是部分支援；http2、vm、cluster、dgram、child_process 等模組只提供「可以 import 但沒有實作」的空殼，未支援的 API 由 unenv polyfill 代替，呼叫時直接丟出 `[unenv] <method name> is not implemented yet!`。",
+      "drift": "主課是官方頻道近期發布的入門片，對得上現行文件，沒有落差。要留意的是本單元 deep 格「0ms 冷啟動是怎麼做到的」這個標題：官方文件只說 isolate「設計成啟動非常快」與「消除了虛擬機模型的冷啟動」，並未宣稱 0ms。影片講的原理是對的，但那個數字是社群說法不是官方承諾，教的時候要把話說回來。",
+      "versions": "查核日 2026-08-06 的 developers.cloudflare.com 現行說明。isolate 架構自 Workers 推出以來未變；nodejs_compat 的 compatibility_date 門檻（2024-09-23）是本單元唯一有時間戳的參數。",
+      "cost": "免費方案：每日 100,000 次請求、每次呼叫 10 毫秒 CPU 時間、每個 isolate 128 MB 記憶體、啟動時間上限 1 秒、Worker 壓縮後 3 MB、每次請求 50 個 subrequest、同時開啟連線 6 條、每帳號 100 個 Worker。付費方案 CPU 預設 30 秒（可調到 5 分鐘）、10 MB、每帳號 500 個 Worker、subrequest 10,000/請求。",
+      "breaking": [
+        "沒加 nodejs_compat 就 import node: 模組會直接失敗",
+        "child_process、cluster、vm 等只有空殼，呼叫就丟 unenv 未實作錯誤",
+        "免費方案 10 毫秒 CPU，稍微跑點運算就被砍掉",
+        "啟動時間超過 1 秒（例如頂層做重初始化）會部署失敗"
+      ],
+      "caveats": "「0ms 冷啟動」請當成行銷語言而非官方 SLA。另外要誠實告訴讀者：把一個現成的 Node.js 專案原樣搬上 Workers 幾乎一定會壞，nodejs_compat 是相容層不是 Node 執行環境。",
+      "url": "https://developers.cloudflare.com/workers/reference/how-workers-works/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "How Workers works",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/reference/how-workers-works/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Node.js compatibility",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/runtime-apis/nodejs/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Limits — Cloudflare Workers",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/platform/limits/"
+        }
+      ]
+    },
+    {
+      "unit": "ch7-u2",
+      "name": "wrangler：建立專案、本機開發、部署上線",
+      "evidence_grade": "current",
+      "summary": "現行流程就是 `npm create cloudflare@latest` → `npx wrangler dev` → `npx wrangler deploy`，主課用的正是這一套，照著做會過。`wrangler publish` 已在 Wrangler v4 移除，不是「不建議」而是「不存在」；本單元選片避開了這個坑。真正會咬人的是 v4 的另一個破壞性變更：所有指令預設走本機模式。",
+      "official": "官方 Get started 指令為 `npm create cloudflare@latest -- my-first-worker`，產生的設定檔是 wrangler.jsonc，程式碼是模組語法 `export default { async fetch(request, env, ctx) {...} }`，部署後網址為 `<WORKER>.<SUBDOMAIN>.workers.dev`。Wrangler 的 Workers 指令清單為 init、dev、deploy、delete、setup、secret、tail、versions、triggers、deployments、rollback、types、check——沒有 publish。v3→v4 遷移文件明列 publish 已移除，取代者為 `wrangler deploy`；同時「所有指令現在預設為本機模式，要查真實 API 必須加 --remote」（KV 過去預設 remote）；legacy assets（--legacy-assets）移除；esbuild 由 0.17.19 升到 0.24；Node.js v16 不再支援。KV 指令已無冒號寫法，現為 `npx wrangler kv namespace create <BINDING_NAME>`。",
+      "drift": "主課示範的 create／dev／deploy 三段式與官方現行文件一致，沒有落差。單元內的中文補課與部分 demo 影片錄製時間無法從官方文件驗證，讀者自行判斷的辨識指標有三個：畫面出現 `wrangler publish`、出現 `wrangler kv:namespace`（有冒號）、或設定檔是 wrangler.toml——前兩者已淘汰，第三者仍可跑但已非官方推薦。",
+      "versions": "查核日 2026-08-06。Wrangler 為 v4 世代，npm 上的 latest 為 4.119.0（發布於 2026-08-05）。官方安裝頁不標版號，一律 `npm i -D wrangler@latest`，並支援 Node.js 的 Current／Active LTS／Maintenance LTS 版本。",
+      "cost": "Wrangler 本身免費。受限的是背後的方案額度：免費方案每帳號 100 個 Worker、壓縮後 3 MB、每日 100,000 次請求、10 毫秒 CPU。`wrangler dev` 本機開發不計入請求額度。",
+      "breaking": [
+        "`wrangler publish` 在 v4 直接報錯，要改成 `wrangler deploy`",
+        "v4 預設本機模式，跟著舊影片打 kv/d1 指令會寫到本機而不是線上，要加 --remote",
+        "`wrangler kv:namespace`（冒號）寫法已不存在，改為 `wrangler kv namespace`",
+        "Node.js v16 以下跑不動 Wrangler v4"
+      ],
+      "caveats": "要提醒讀者：v4「預設本機」這件事最容易造成「我明明寫進 KV 了為什麼線上查不到」的假 bug，而多數影片錄製於 v3 時代不會提到。",
+      "url": "https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Migrate from Wrangler v3 to v4",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Commands — Workers (Wrangler)",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/wrangler/commands/workers/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Get started — CLI",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/get-started/guide/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Install/Update Wrangler",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/wrangler/install-and-update/"
+        },
+        {
+          "journal": "npm registry",
+          "title": "wrangler — dist-tags.latest 4.119.0（2026-08-05）",
+          "year": 2026,
+          "url": "https://registry.npmjs.org/wrangler"
+        }
+      ]
+    },
+    {
+      "unit": "ch7-u4",
+      "name": "wrangler.jsonc 設定檔與 Bindings 的概念",
+      "evidence_grade": "drifted",
+      "summary": "binding 的觀念與欄位名稱完全沒變，變的是設定檔格式。官方現在推薦 wrangler.jsonc，並明說有些新功能只會給 JSON 設定檔用；主課錄製時用的 wrangler.toml 仍然支援，所以照著做還是跑得起來，但你抄下來的檔名與語法已經不是官方的預設路徑。",
+      "official": "官方原文：「As of Wrangler v3.91.0 Wrangler supports both JSON (wrangler.json 或 wrangler.jsonc) and TOML (wrangler.toml) for its configuration file.」並建議新專案用 wrangler.jsonc，因為「some newer Wrangler features will only be available to projects using a JSON config file」。必填欄位為 name、main、compatibility_date（yyyy-mm-dd）。綁定欄位名稱在兩種格式下相同：kv_namespaces、d1_databases、r2_buckets、durable_objects、queues、vars、triggers.crons。官方 Bindings 頁把綁定定義為「a permission and an API in one piece」，目前列出 25 種綁定（AI、Analytics Engine、Assets、Browser Run、D1、Dispatcher、Durable Objects、Dynamic Worker Loaders、環境變數、Hyperdrive、Images、KV、Media Transformations、mTLS、Queues、R2、Rate Limiting、Secrets、Secrets Store、Service bindings、Stream、Vectorize、Version metadata、Workflows 等），一律在設定檔宣告、由 env 取用。機密則明文規定不要放 vars：用 `npx wrangler secret put <KEY>`，本機放 `.dev.vars`，且「.dev.vars 與 .env 不應提交進 git」。",
+      "drift": "主課是官方 D1 影片，畫面上是 wrangler.toml。落差只在格式不在語意：欄位名一模一樣，TOML 的 `[[kv_namespaces]]` 對應 JSONC 的 `\"kv_namespaces\": [{...}]`，jsonc 額外可以寫註解。課程原本宣稱的「欄位名稱一致、只是格式從 TOML 換成 JSONC」經官方設定文件逐項比對後成立。另一個影片時代還沒有的東西是 Secrets Store 綁定（帳號層級共用機密），現在已列在官方綁定清單裡。",
+      "versions": "查核日 2026-08-06。JSON 設定檔支援自 Wrangler v3.91.0 起，現行為 v4 世代；TOML 至今仍受支援，官方未宣告移除時程。",
+      "cost": "設定檔與綁定本身不收費，收費的是被綁上去的資源。免費方案環境變數上限 64 個／Worker（付費 128），單個值 5 KB。機密（secret）不計入 vars 的明文額度但同樣受 Worker 大小限制。",
+      "breaking": [
+        "直接複製影片裡的 TOML 內容貼進 wrangler.jsonc 會是語法錯誤，要先轉格式",
+        "把 API key 寫進 vars 會明碼留在設定檔並進 git，要改用 wrangler secret put",
+        "部分新功能只支援 JSON 設定檔，繼續用 toml 會用不到",
+        "Durable Objects 的宣告方式已改（見 ch9-u3），照舊影片的 migrations 寫法會偏離現行官方做法"
+      ],
+      "caveats": "要誠實說：主課的畫面是舊格式。建議教法是「看影片理解 binding 的三步循環（建資源 → 宣告 → 用 env 取用），但設定檔一律照官方 jsonc 現行範例打」。",
+      "url": "https://developers.cloudflare.com/workers/wrangler/configuration/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Configuration — Wrangler",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/wrangler/configuration/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Bindings (env)",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/runtime-apis/bindings/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Secrets — Cloudflare Workers",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/configuration/secrets/"
+        }
+      ]
+    },
+    {
+      "unit": "ch8-u1",
+      "name": "scheduled handler：Worker 的第二個入口",
+      "evidence_grade": "current",
+      "summary": "scheduled 入口的寫法與設定欄位在 2026 年沒有變動，照著做會過。但這個單元最該講清楚的不是語法，是額度：免費方案的 cron 觸發每次只有 10 毫秒 CPU 時間，而且整個帳號只能有 5 個 Cron Trigger。另外官方文件對「排程一定會執行」沒有任何承諾。",
+      "official": "設定寫在 wrangler 設定檔的 triggers.crons 陣列（JSONC 為 \"triggers\": { \"crons\": [...] }，TOML 為 [triggers] 段落）。handler 簽章為 `async scheduled(controller, env, ctx)`。官方明寫「Cron Triggers execute on UTC time.」本機測試有兩條路：`wrangler dev` 會暴露 `/cdn-cgi/handler/scheduled`（可帶 ?cron=、?time=、?format=json），或用 `wrangler dev --test-scheduled` 暴露 `/__scheduled` 路由。另有帳號層級的 Green Compute 選項，開啟後只在使用再生能源的資料中心觸發。",
+      "drift": "主課是官方頻道的 Cron + KV 長片，triggers.crons 與 scheduled 入口這兩件事至今未變，概念上沒有落差。要自行對照的是語法世代：若影片裡寫的是 `addEventListener('scheduled', ...)`，那是 Service Worker 格式，官方已標示為 deprecated（仍可跑，但新功能不保證支援），現行寫法是模組語法的 `export default { async scheduled(controller, env, ctx) {...} }`。",
+      "versions": "查核日 2026-08-06 的 Cron Triggers 與 Limits 現行說明。triggers.crons 欄位名與 scheduled handler 簽章自模組語法推出以來未變。",
+      "cost": "免費方案每個帳號 5 個 Cron Trigger（付費 250）。免費方案的 cron 觸發 CPU 時間只有 10 毫秒；付費方案間隔小於 1 小時者 30 秒、大於等於 1 小時者 15 分鐘。牆鐘時間（duration）不論方案，Cron Triggers／Queues／Alarms 一律上限 15 分鐘。cron 觸發同樣計入免費方案每日 100,000 次請求，每次呼叫 subrequest 免費 50 個。",
+      "breaking": [
+        "免費方案每次 cron 觸發只有 10 毫秒 CPU，做點解析或加密就會被砍",
+        "免費方案整個帳號只能有 5 個 Cron Trigger，第 6 個排不上",
+        "cron 時間一律 UTC，照本地時間填會差 8 小時",
+        "舊的 addEventListener('scheduled') 寫法屬已 deprecated 的 Service Worker 格式"
+      ],
+      "caveats": "必須誠實告訴讀者：官方 Cron Triggers 文件對執行保證（恰好一次／至少一次）沒有做任何承諾，也沒有補跑機制的說明。要「保證跑到」請走 Durable Objects Alarms（官方明寫 at-least-once，見 ch9-u3）或 Queues，不要靠 cron。",
+      "url": "https://developers.cloudflare.com/workers/configuration/cron-triggers/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Cron Triggers",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/configuration/cron-triggers/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Limits — Cloudflare Workers",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/platform/limits/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Migrate from Service Workers to ES Modules",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/reference/migrate-to-module-workers/"
+        }
+      ]
+    },
+    {
+      "unit": "ch8-u2",
+      "name": "Cron 運算式與多重排程設定",
+      "evidence_grade": "drifted",
+      "summary": "五欄 cron 語法確實是跨平台通用的，主課教的欄位觀念可以直接搬。但 Cloudflare 的實作不是 Linux crontab：星期欄的合法範圍是 1-7 而非 0-7，額外支援 Quartz 風格的 L、W、# 符號，而且時區完全鎖死在 UTC——Linux 那套 CRON_TZ／TZ 變數在 Cloudflare 上不存在。所以影片能建立語法直覺，但時區那一格的做法搬不過來。",
+      "official": "官方 Cron Triggers 的語法表為五個欄位：分（0-59）、時（0-23）、日（1-31）、月（1-12）、星期（1-7）。可用符號依欄位而定——分／時／月為 `* , - /`；日多支援 `L W`；星期多支援 `L #`。官方原文「Cron Triggers execute on UTC time.」多重排程就是 triggers.crons 陣列裡放多筆運算式，handler 內用 controller.cron 分辨是哪一條觸發的。",
+      "drift": "主課是 Linux crontab 教學，pitfall 格講的是 CentOS 的 CRON_TZ 變數。落差有三：（一）Cloudflare 星期欄從 1 起算，Linux 允許 0 與 7 都代表週日，照 Linux 習慣填 0 在 Cloudflare 的合法範圍外；（二）Cloudflare 官方語法表列的是五欄與 `* , - / L W #`，並未列出 Linux 的 @daily／@reboot 這類縮寫；（三）時區完全不能設，CRON_TZ 那一整套在 Cloudflare 無效。GitHub Actions 那支 demo 的語法確實可以互通（Actions 也是五欄、也預設 UTC），這一格沒有落差。",
+      "versions": "查核日 2026-08-06 的 Cron Triggers 現行語法表。五欄語法與 Quartz 擴充符號為 Cloudflare 長期行為，UTC-only 亦未變。",
+      "cost": "多重排程的成本就是 Cron Trigger 的數量：免費方案每帳號 5 個、付費 250 個。每一條運算式各自受同樣的 CPU 限制（免費 10 毫秒），拆成多條不會分到更多 CPU。牆鐘上限一律 15 分鐘。",
+      "breaking": [
+        "把 CRON_TZ=Asia/Taipei 寫進設定檔完全沒有作用，時間仍是 UTC",
+        "星期欄照 Linux 習慣填 0 當週日，超出 Cloudflare 的 1-7 範圍",
+        "免費方案 5 個 Cron Trigger 上限，多重排程很快用完",
+        "拆成多條排程並不會繞過 10 毫秒 CPU 限制"
+      ],
+      "caveats": "要明講：本單元的主課與 pitfall 都是 Linux 場景，用途是建立語法直覺，不是 Cloudflare 的操作手冊。台灣時間換算請自己減 8 小時寫進運算式，並在程式碼裡用 controller.cron 印出來驗證。",
+      "url": "https://developers.cloudflare.com/workers/configuration/cron-triggers/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Cron Triggers — Supported cron expressions",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/configuration/cron-triggers/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Limits — Cloudflare Workers",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/platform/limits/"
+        }
+      ]
+    },
+    {
+      "unit": "ch8-u3",
+      "name": "ctx.waitUntil：讓背景工作跑完再收工",
+      "evidence_grade": "drifted",
+      "summary": "官方遷移文件明確記載 Service Worker 的 event.waitUntil() 在模組語法中就是 ctx.waitUntil()，「延長生命週期直到 Promise 完成」的核心語意確實沿用，所以拿 Service Worker 教學當源頭是說得通的。但兩邊的差異比課程說明多：Cloudflare 的 ctx 只有三個成員，影片後半講的 skipWaiting／claim 那套在 Workers 沒有對應物；而且 Cloudflare 額外壓了一個 30 秒的時間窗。",
+      "official": "官方 Context (ctx) 頁列出的成員只有 waitUntil、passThroughOnException、props。waitUntil 接受一個 Promise，延長 Worker 生命週期讓工作在回應送出後繼續，且不阻塞回應。關鍵限制原文：HTTP 觸發的 Worker 在回應完成後有 30 秒執行窗，且「This time limit is shared across all waitUntil() calls within the same request.」另有一句常被忽略的補充：「If the client is still receiving the response, including a streamed response body, the Worker invocation remains active without ctx.waitUntil().」——串流回應期間本來就不會被砍。遷移文件則寫明 event.waitUntil() → ctx.waitUntil()、event.passThroughOnException() → ctx.passThroughOnException()，並標示「Service Workers are deprecated, but still supported. We recommend using Module Workers instead. New features may not be supported for Service Workers.」",
+      "drift": "落差有三處。（一）取得方式不同：瀏覽器 Service Worker 從 event 物件上拿 waitUntil，Cloudflare 從 handler 第三個參數 ctx 拿——影片裡所有 `event.waitUntil(...)` 都要改寫成 `ctx.waitUntil(...)`。（二）影片同時教的 skipWaiting 與 clients.claim 是瀏覽器 Service Worker 生命週期（install／activate 狀態機）的東西，Cloudflare 的 Context 頁沒有這兩個 API，也沒有 install／activate 事件，這半部內容在 Workers 上不適用。（三）Cloudflare 多了瀏覽器沒有的量化限制：回應後 30 秒、且同一請求內所有 waitUntil 共用這 30 秒。",
+      "versions": "查核日 2026-08-06 的 Context (ctx) 與 Migrate from Service Workers to ES Modules 現行說明。ctx.waitUntil 簽章未變；Service Worker 格式的 deprecated 標示為現行狀態。",
+      "cost": "waitUntil 裡的工作照樣算 CPU 時間：免費方案整次呼叫 10 毫秒、付費預設 30 秒。回應送出後的可用牆鐘為 30 秒且所有 waitUntil 共用。背景工作打出去的 fetch 一樣計入 subrequest 額度（免費 50／請求、付費 10,000）。",
+      "breaking": [
+        "影片的 event.waitUntil 要改成 ctx.waitUntil，寫法直接搬會找不到 event",
+        "skipWaiting 與 clients.claim 在 Workers 沒有對應 API",
+        "回應後只有 30 秒，且同一請求內所有 waitUntil 共用這個額度",
+        "免費方案 10 毫秒 CPU 同樣涵蓋背景工作，不是丟到背景就不算"
+      ],
+      "caveats": "必須誠實告知：主課是 Service Worker 版本，不是 Cloudflare 專講，看的時候要自行做兩層轉譯（event→ctx、忽略生命週期狀態機那段）。另外官方 Context 文件對 waitUntil 內失敗的工作沒有任何重試承諾——失敗就是失敗，沒有補跑。需要保證完成請往 Queues 或 Workflows 走（本單元 demo 格已備 Workflows 影片）。",
+      "url": "https://developers.cloudflare.com/workers/runtime-apis/context/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Context (ctx)",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/runtime-apis/context/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Migrate from Service Workers to ES Modules",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/reference/migrate-to-module-workers/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Limits — Cloudflare Workers",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/platform/limits/"
+        }
+      ]
+    },
+    {
+      "unit": "ch9-u1",
+      "name": "Workers KV：最簡單的跨次執行記憶",
+      "evidence_grade": "current",
+      "summary": "KV 的 API 與最終一致性模型在 2026 年沒有變動，主課強調「什麼時候該用它」的判斷力正好切中要害。真正會讓無人值守任務死掉的不是 API 而是免費額度：每日只有 1,000 次寫入，而且同一個 key 不論方案都限制每秒 1 次。想用 KV 當狀態記錄器的人幾乎一定會撞到這兩條。",
+      "official": "官方 How KV works 原文：變更「usually immediately visible」於寫入的那個節點，但其他節點要「up to 60 seconds or more」才看得到，負向查詢（判斷 key 已不存在）也一樣。cacheTtl 預設 60 秒。官方明說 KV「is not ideal for applications where you need support for atomic operations or where values must be read and written in a single transaction」，並點名「updating the same key tens or hundreds of times per second」是不適用場景。建立命名空間為 `npx wrangler kv namespace create <BINDING_NAME>`（無冒號），綁定欄位為 kv_namespaces 陣列內的 binding 與 id，程式內用 env.<BINDING>.put／get／list／delete。",
+      "drift": "主課講的最終一致性與綁定示範對得上現行文件，沒有落差。要自行對照的只有指令世代：舊影片可能出現 `wrangler kv:namespace create`（冒號版，已不存在）或設定檔為 wrangler.toml（仍支援但非推薦）。另外 Wrangler v4 起 kv 指令預設本機，寫入線上要加 --remote，這是舊影片不會提到的。",
+      "versions": "查核日 2026-08-06 的 KV Limits 與 How KV works 現行說明。最終一致性的 60 秒描述與各項額度數字均為現行值。",
+      "cost": "免費方案：每日 100,000 次讀取、每日 1,000 次寫入（不同 key）、每帳號與每命名空間各 1 GB 儲存。付費方案讀寫與儲存無上限。兩種方案共同限制：同一 key 每秒 1 次寫入、每次 Worker 呼叫 1,000 次操作、每帳號 1,000 個命名空間、key 512 bytes、metadata 1,024 bytes、value 25 MiB、cacheTtl 最小 30 秒。",
+      "breaking": [
+        "免費方案每日只有 1,000 次寫入，每分鐘寫一次游標一天就要 1,440 次，必爆",
+        "同一 key 每秒 1 次寫入，免費付費都一樣，高頻更新會被擋",
+        "剛寫完在別的節點讀可能拿到 60 秒以上的舊值",
+        "KV 沒有原子操作與交易，拿來做計數器一定會掉數"
+      ],
+      "caveats": "本單元 demo 格「用 KV 取代資料庫查詢」在免費方案要特別小心：讀取 10 萬／日很寬鬆，寫入 1,000／日極緊。要誠實說 KV 是「讀多寫少的快取」，不是「便宜的資料庫」；需要查詢與一致性請走 CH9 的 D1，需要原子性請走 Durable Objects。",
+      "url": "https://developers.cloudflare.com/kv/platform/limits/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Limits — Workers KV",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/kv/platform/limits/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "How KV works",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/kv/concepts/how-kv-works/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Get started — Workers KV",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/kv/get-started/"
+        }
+      ]
+    },
+    {
+      "unit": "ch9-u2",
+      "name": "D1：需要查詢的時候就該用 SQL",
+      "evidence_grade": "current",
+      "summary": "D1 的建立、遷移、查詢流程與主課示範一致，`wrangler d1 create`、`d1 execute --file`、`prepare().bind().run()` 這幾個關鍵動作都沒變，照著做會過。影片時代之後 D1 多了全球讀取副本與 Sessions API，這是新增能力不是破壞性變更。要注意的是免費方案每次 Worker 呼叫只准 50 次查詢——這個數字比多數人想像的小很多。",
+      "official": "官方 Get started 現行指令：`npx wrangler@latest d1 create <NAME>`，套用 schema 用 `npx wrangler d1 execute <NAME> --local --file=./schema.sql`（線上換成 --remote），部署用 `npx wrangler deploy`。綁定欄位為 d1_databases 陣列內的 binding、database_name、database_id，設定範例同時提供 wrangler.jsonc 與 wrangler.toml 兩版。程式寫法為 `env.<BINDING>.prepare(\"SELECT * FROM Customers WHERE CompanyName = ?\").bind(\"Bs Beverages\").run()`。另有 Global read replication：主庫負責寫入、跨區唯讀副本負責讀取，透過 REST API 設定 `\"read_replication\": {\"mode\": \"auto\"}` 開啟，用 Sessions API（withSession()、withSession(\"first-primary\")、withSession(bookmark)、session.getBookmark()）維持 sequential consistency，官方明說「built into D1, so you don't pay extra storage or compute costs」。",
+      "drift": "主課示範的建庫→綁定→查詢→部署流程與官方現行文件一致，指令名稱未變，沒有實質落差。兩處時代差：（一）設定檔在影片裡是 wrangler.toml，官方現在把 jsonc 排在前面；（二）全球讀取副本與 Sessions API 是影片之後才有的東西，官方讀取副本頁最後更新為 2026-04-28，頁面上並未標註 GA 或 beta 狀態，教學時不宜替它背書成熟度。",
+      "versions": "查核日 2026-08-06 的 D1 Limits、Get started 與 Global read replication 現行說明。read replication 頁面標示的最後更新日為 2026-04-28。",
+      "cost": "免費方案：10 個資料庫、單一資料庫最大 500 MB、每帳號儲存 5 GB、每次 Worker 呼叫最多 50 次查詢。付費方案：50,000 個資料庫、單庫 10 GB、每帳號 1 TB、每次呼叫 1,000 次查詢。兩者共同：單一 SQL 語句最長 100,000 bytes、每次查詢綁定參數最多 100 個、單一查詢最長 30 秒。讀取副本不額外計費，仍以讀寫列數計價。",
+      "breaking": [
+        "免費方案每次 Worker 呼叫只有 50 次查詢，N+1 查詢會直接撞牆",
+        "免費方案單一資料庫上限 500 MB，超過就寫不進去",
+        "每次查詢綁定參數上限 100 個，批次 insert 要自己切塊",
+        "跟著舊影片打 wrangler d1 execute 卻沒加 --remote，在 v4 只會改到本機資料庫"
+      ],
+      "caveats": "要誠實說明：D1 的免費額度是以「每次呼叫的查詢數」與「資料庫大小」設限，不是以每日列數設限，所以寫迴圈裡查資料庫這種寫法在免費方案會比在其他平台更早爆。另外讀取副本若已開啟卻沒用 Sessions API 的 bookmark，跨請求就沒有 sequential consistency 保證。",
+      "url": "https://developers.cloudflare.com/d1/platform/limits/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Limits — D1",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/d1/platform/limits/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Getting started — D1",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/d1/get-started/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Global read replication — D1",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/d1/best-practices/read-replication/"
+        }
+      ]
+    },
+    {
+      "unit": "ch9-u3",
+      "name": "Durable Objects 與 Alarms：精確到單一實例的排程",
+      "evidence_grade": "drifted",
+      "summary": "Durable Objects 的心智模型（單一實例＋內建儲存）沒變，主課仍然成立。但設定寫法在影片之後換了一整套：官方已用 wrangler 設定檔的 exports 欄位取代 migrations 陣列，取得實例也從 idFromName()+get() 改推 getByName()。Alarms API 本身穩定，而且它是本課範圍內唯一有明文執行保證的排程機制——官方寫的是 at-least-once，這正是 Cron Triggers 沒有的。",
+      "official": "Alarms API：`ctx.storage.setAlarm(scheduledTimeMs: number)`（UNIX epoch 毫秒）、`ctx.storage.getAlarm(): number | null`、`ctx.storage.deleteAlarm()`，handler 為 `alarm(alarmInfo?: {retryCount: number, isRetry: boolean})`。官方原文：「Alarms have guaranteed at-least-once execution and are retried automatically when the alarm() handler throws.」重試策略為「exponential backoff starting at a 2 second delay from the first failure with up to 6 retries allowed」。自我續期的官方做法是把排程表存進 storage，alarm() 處理完到期事件後再 setAlarm 下一個時間點。設定方面，官方 Get started 現在示範 `\"exports\": { \"MyDurableObject\": { \"type\": \"durable-object\", \"storage\": \"sqlite\" } }`，並在遷移文件寫明「The exports field replaces the imperative migrations array used by older Workers. Both flows are supported, but a Worker can only use one at a time.」並警告「Once a Worker has been deployed with exports, subsequent deploys cannot return to the legacy migrations array.」類別自 `cloudflare:workers` 匯入 DurableObject，建構子為 `constructor(ctx: DurableObjectState, env: Env)`，取得實例用 `env.MY_DURABLE_OBJECT.getByName(...)`。",
+      "drift": "落差集中在設定與取得實例。（一）本單元三支 DO 影片都在 exports 欄位出現之前錄製，畫面上是 `\"migrations\": [{ \"tag\": \"v1\", \"new_sqlite_classes\": [...] }]` 這種舊寫法；舊寫法仍支援，但兩套不能混用，且用 exports 部署過就回不去。（二）較舊的影片可能示範 `new_classes`（KV 儲存後端），那在免費方案上根本不能用。（三）取得 stub 的官方範例已從 idFromName()+get() 改為 getByName()。Alarms API 本身的四個簽章與影片時代一致，沒有落差。",
+      "versions": "查核日 2026-08-06 的 Durable Objects Alarms、Get started、Durable Object class exports 與 Pricing 現行說明。exports 欄位為現行推薦、migrations 陣列標示為 legacy 但仍支援。",
+      "cost": "Durable Objects 在 Workers 免費方案可用，但只支援 SQLite 儲存後端，key-value 後端需要付費方案。免費方案每日額度：100,000 次請求、13,000 GB-s duration、500 萬列讀取、100,000 列寫入、總儲存 5 GB。計費上「每次 setAlarm() 計為一次列寫入」（SQLite 後端），所以自我續期排程每觸發一次就吃掉一次寫入額度。Alarms 的牆鐘上限與 Cron Triggers、Queues 相同，為 15 分鐘。",
+      "breaking": [
+        "舊影片的 migrations + new_sqlite_classes 已被 exports 取代，兩套不能混用且改用 exports 後不可逆",
+        "免費方案只支援 SQLite 後端，照舊影片用 new_classes 建 KV 後端會失敗",
+        "每次 setAlarm() 算一次列寫入，高頻自我續期會啃掉每日 10 萬列寫入額度",
+        "idFromName() + get() 是舊寫法，官方現行範例是 getByName()"
+      ],
+      "caveats": "本單元的 pitfall 格是誠實留白的：YouTube 上沒有專講 DO Alarms API 的合格影片（唯一對題的 PartyServer 影片只有 106 次觀看，且是包裝層不是原生 API），所以這一格不放影片。替代路徑請直接照官方 Alarms 文件自己做，可執行的四步：（1）先看本單元三支 DO 影片建立「單一實例＋內建儲存」的模型；（2）依官方 Get started 用 exports 欄位宣告一個 SQLite 後端的 DO 類別，忽略影片裡的 migrations 寫法；（3）在類別裡實作 `async alarm(alarmInfo)`，開頭先讀 alarmInfo.isRetry 與 retryCount 做冪等判斷；（4）在 alarm() 尾端呼叫 `this.ctx.storage.setAlarm(Date.now() + 間隔毫秒)` 完成自我續期，並用 getAlarm() 確認沒有重複排程。另外要跟讀者說清楚一件對照：Cron Triggers 官方對執行保證隻字未提，而 Alarms 白紙黑字寫 at-least-once＋自動重試——這代表 alarm() 必須寫成可以重跑不會壞的（正好接上 CH8-u3 的冪等性 pitfall）。",
+      "url": "https://developers.cloudflare.com/durable-objects/api/alarms/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Alarms — Durable Objects",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/durable-objects/api/alarms/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Durable Object class exports",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Getting started — Durable Objects",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/durable-objects/get-started/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Pricing — Durable Objects",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/durable-objects/platform/pricing/"
+        }
+      ]
+    }
+  ]
+}

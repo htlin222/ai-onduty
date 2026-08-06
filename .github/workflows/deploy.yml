@@ -42,7 +42,23 @@ jobs:
       - name: 稽核（沒過就不部署）
         run: make audit
 
+      # 憑證要到 Cloudflare 後台自己開，沒設好之前不該讓整條流水線紅燈——
+      # 一個永遠是紅的 CI，跟沒有 CI 是一樣的，因為沒有人會再看它。
+      - name: 檢查憑證
+        id: creds
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::尚未設定 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID，略過部署。設好之後這一步會自動開始運作。"
+          fi
+
       - name: 部署到 Cloudflare Pages
+        if: steps.creds.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

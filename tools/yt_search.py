@@ -131,7 +131,7 @@ def check(vid: str) -> dict:
         }
     except urllib.error.HTTPError as err:
         return {"videoId": vid, "ok": False, "error": f"HTTP {err.code}"}
-    except Exception as err:  # noqa: BLE001 - 網路層什麼都可能丟
+    except Exception as err:
         return {"videoId": vid, "ok": False, "error": str(err)}
 
 

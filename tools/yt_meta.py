@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -55,7 +54,7 @@ def fetch(vid: str) -> tuple[str, dict]:
     try:
         with urllib.request.urlopen(req, timeout=30) as res:
             html = res.read().decode("utf-8", "replace")
-    except Exception as err:  # noqa: BLE001
+    except Exception as err:
         return vid, {"status": "FETCH_ERROR", "error": str(err)}
 
     match = re.search(r"ytInitialPlayerResponse\s*=\s*(\{.+?\})\s*;\s*(?:var|</script>)", html, re.S)
