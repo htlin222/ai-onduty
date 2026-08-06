@@ -1,0 +1,36 @@
+# 離線稽核：設定檔 schema、章節配額、影片長度、時效查核深度。
+# 不打網路，所以同樣的輸入永遠得到同樣的結果——放進 CI 才有意義。
+# 連結是否還活著是另一回事，交給 verify-links.yml 的排程。
+name: audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安裝 uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: 建置（配額不符會直接失敗）
+        run: make build
+
+      - name: 離線稽核
+        run: make audit
+
+      - name: 前端單元測試
+        run: make test
+
+      - name: ruff
+        run: make lint

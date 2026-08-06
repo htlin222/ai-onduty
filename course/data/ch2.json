@@ -1,0 +1,254 @@
+{
+  "chapter": "CH2",
+  "title": "Git 與 GitHub 的最小必要",
+  "units": [
+    {
+      "id": "ch2-u1",
+      "name": "repo、commit、branch：自動化真的會用到的那部分",
+      "type": "foundation",
+      "assessment": "開一個新的空 repo，做三件事並自己驗收：(1) 建立一個檔案、`git add` 後 `git commit -m \"init\"`，用 `git log --oneline` 應該看到恰好一筆 commit；(2) `git switch -c feature-a` 改同一個檔案再 commit 一次，`git log --oneline --graph --all` 應該看到兩條線；(3) 切回 main 用 `git switch main`，打開檔案應該看不到剛才 feature-a 的修改。三個觀察結果都符合，才算真的懂 commit 是快照、branch 是指標。做不到第三點，代表你還在把 branch 想成資料夾。",
+      "tight": [
+        "把 branch 想成「資料夾複本」，於是每次切分支都想重新 clone 一份",
+        "commit 訊息寫成 update、fix，之後 Workflow 觸發事件出問題時完全無法從歷史回推",
+        "把 .env 或 node_modules 一起 commit 進去，等於把 Anthropic API 金鑰寫死在歷史裡",
+        "沒有 .gitignore 就開始 commit，之後要從 Git 基礎的歷史裡挖出來非常痛"
+      ],
+      "weak": [
+        "能用 add / commit / switch / merge 完成一輪修改，不必靠 GUI",
+        "看得懂 git log --graph，知道 GitHub Actions 的 Workflow 觸發事件是掛在哪個 commit 上跑的",
+        "能寫出讓機器人與未來的自己都讀得懂的 commit 訊息",
+        "知道哪些檔案永遠不該進版控，為後面的 GitHub Secrets 打底"
+      ],
+      "lesson": {
+        "title": "Beginner Git commands you need to know (WITH EXAMPLES)",
+        "channel": "GitHub",
+        "url": "https://www.youtube.com/watch?v=rE2zRhZdjFU",
+        "duration": "14:28",
+        "why": "GitHub 官方出品，只講 init/add/commit/branch/merge 這幾個自動化真正會用到的指令，不繞去 rebase 與 submodule，剛好對上本單元「最小必要」的定位。"
+      },
+      "drills": [
+        {
+          "name": "中文版零基礎起手式",
+          "kind": "demo",
+          "target": "Git 基礎",
+          "dose": "跟著影片把一個本機資料夾變成 repo 並推上 GitHub，推完後在網頁上確認 commit 數與本機 git log 一致",
+          "title": "程式與網頁開發者必備技能！Git 和 GitHub 零基礎快速上手，輕鬆掌握版本控制的要訣！",
+          "channel": "PAPAYA 電腦教室",
+          "url": "https://www.youtube.com/watch?v=FKXRiAiQFiY",
+          "duration": "15:51"
+        },
+        {
+          "name": "Git 內部到底存了什麼",
+          "kind": "deep",
+          "target": "Git 基礎",
+          "dose": "看完後在自己的 repo 跑 `git cat-file -p HEAD`，把輸出的 tree / parent 對回影片講的物件模型",
+          "title": "How Git Works: Explained in 4 Minutes",
+          "channel": "ByteByteGo",
+          "url": "https://www.youtube.com/watch?v=e9lnsKot_SQ",
+          "duration": "4:18"
+        },
+        {
+          "name": "衝突發生時不要亂按",
+          "kind": "pitfall",
+          "target": "Git 基礎、Pull Request",
+          "dose": "刻意在兩個分支改同一行製造衝突，手動解掉並 commit，用 `git log --graph` 確認 merge commit 有兩個 parent",
+          "title": "The EXTREMELY helpful guide to merge conflicts",
+          "channel": "Visual Studio Code",
+          "url": "https://www.youtube.com/watch?v=HosPml1qkrg",
+          "duration": "8:22"
+        },
+        {
+          "name": "改到一半才發現忘記開分支",
+          "kind": "pitfall",
+          "target": "Git 基礎",
+          "dose": "故意在 main 上改一輪，再照影片用 switch -c / stash 把修改搬到新分支，確認 main 回到乾淨狀態",
+          "title": "【GIT 小教室】「啊，我忘記開分支了！」",
+          "channel": "高見龍",
+          "url": "https://www.youtube.com/watch?v=eN8weZybfS0",
+          "duration": "15:02"
+        }
+      ]
+    },
+    {
+      "id": "ch2-u2",
+      "name": "Pull Request 與 code review：讓機器人有地方留話",
+      "type": "foundation",
+      "assessment": "在自己的 repo 開一個分支、推上去、開一個 Pull Request，然後做三個觀察：(1) PR 的 Files changed 頁面顯示的 diff，跟你本機 `git diff main...HEAD` 的內容一致；(2) 在某一行按下 comment，該留言會固定在那一行而不是整個 PR；(3) 到 Settings → Rules 把 main 設成需要 PR 才能推，然後試著直接 `git push origin main`，終端機必須被擋下來。第三點被擋住，代表你已經替後面的 GitHub Actions 檢查準備好落地的位置。",
+      "tight": [
+        "一個 PR 塞三百個檔案，人看不完、機器人的留言也被淹沒",
+        "直接往 main 推，Workflow 觸發事件裡的 pull_request 永遠不會被觸發",
+        "以為 Approve 就等於程式碼正確，沒讓 Status Badge 或必要檢查真的把關",
+        "把 review 留言當人身攻擊，或反過來只留「LGTM」，PR 這個溝通面板等於白開"
+      ],
+      "weak": [
+        "能開出一個範圍夠小、標題說得清楚的 Pull Request",
+        "知道 PR 是 GitHub Actions 留下檢查結果與機器人留言的標準位置",
+        "會設定分支保護，讓沒過檢查的分支合不進 main",
+        "看得懂 review 的三種結論（comment / approve / request changes）該用哪一種"
+      ],
+      "lesson": {
+        "title": "How To Use GitHub Pull Requests",
+        "channel": "corbin",
+        "url": "https://www.youtube.com/watch?v=6EQN0gJL7y8",
+        "duration": "12:35",
+        "why": "從開分支、推上去、開 PR、收 review 到合併，一鏡走完整個生命週期，正好是後面章節讓 CI 與機器人掛上來的那條軌道。"
+      },
+      "drills": [
+        {
+          "name": "四分鐘開出第一個 PR",
+          "kind": "demo",
+          "target": "Pull Request",
+          "dose": "照著開一個 PR，在自己的 PR 上留一則行內 comment，確認它固定在該行的 diff 旁邊",
+          "title": "How to create a pull request in 4 min | GitHub for Beginners",
+          "channel": "GitHub",
+          "url": "https://www.youtube.com/watch?v=nCKdihvneS0",
+          "duration": "3:44"
+        },
+        {
+          "name": "Code review 到底在 review 什麼",
+          "kind": "deep",
+          "target": "Pull Request",
+          "dose": "挑一個自己過去的 commit，照影片的五個角度重看一次，寫下至少三條你當時沒發現的問題",
+          "title": "要 Code Review 幹嘛？5招做得更好",
+          "channel": "工程師 Bruce 的玩具間",
+          "url": "https://www.youtube.com/watch?v=NTgSLc8OIqA",
+          "duration": "8:37"
+        },
+        {
+          "name": "把 main 鎖起來",
+          "kind": "pitfall",
+          "target": "Pull Request、GITHUB_TOKEN 權限",
+          "dose": "設好分支保護後，實際跑一次 `git push origin main`，把被拒絕的錯誤訊息看完整",
+          "title": "GitHub branch rules (protect your git branches)",
+          "channel": "Eddie Jaoude",
+          "url": "https://www.youtube.com/watch?v=CNCE1gts2Yw",
+          "duration": "7:43"
+        }
+      ]
+    },
+    {
+      "id": "ch2-u3",
+      "name": "GitHub CLI：用 gh 從終端機操作 GitHub",
+      "type": "foundation",
+      "assessment": "裝好 gh 後跑 `gh auth status`，應該看到已登入的帳號與 token 的 scope 清單。接著不開瀏覽器完成一輪：`gh repo create` 建 repo、推一個分支後 `gh pr create --fill` 開 PR、`gh pr view --web` 確認網頁上真的出現同一個 PR、最後 `gh pr merge`。全程沒碰過瀏覽器就完成合併，才算通過。再跑一次 `gh run list`，若你的 repo 還沒有任何 workflow，它應該回空清單而不是報錯——這代表 CLI 已經連得上 Actions。",
+      "tight": [
+        "沒跑 gh auth login 就直接下指令，錯誤訊息看起來像網路問題其實是沒授權",
+        "token 的 scope 不足（少了 workflow），改 Workflow YAML 一推就被拒",
+        "在 CI 的 Runner 裡忘記把 GITHUB_TOKEN 餵給 gh，指令在本機好好的、上雲就掛",
+        "以為 gh 只是 git 的別名，其實 gh 管的是 GitHub 端的 PR、Issue、Actions"
+      ],
+      "weak": [
+        "能用 gh pr create / gh pr merge 全程不開瀏覽器完成一輪 Pull Request",
+        "能用 gh run list / gh run watch 在終端機追 GitHub Actions 的執行狀態",
+        "會用 gh secret set 從命令列寫入 GitHub Secrets，不必手點網頁",
+        "知道 gh 可以寫進腳本，是後面把 Claude Code 接進自動化的關鍵接口"
+      ],
+      "lesson": {
+        "title": "GitHub CLI (gh) - How to manage repositories more efficiently",
+        "channel": "DevOps & AI Toolkit",
+        "url": "https://www.youtube.com/watch?v=BII6ZY2Rnlc",
+        "duration": "10:50",
+        "why": "出自 DevOps Toolkit（Viktor Farcic），從 DevOps 實務角度示範 gh 怎麼取代網頁點擊，示範的是可以塞進腳本的用法而不是玩具指令。"
+      },
+      "drills": [
+        {
+          "name": "安裝與授權的第一哩路",
+          "kind": "pitfall",
+          "target": "GitHub CLI",
+          "dose": "裝完跑 `gh auth status`，把印出來的 token scope 抄下來，確認裡面有 repo 與 workflow",
+          "title": "Easy GitHub CLI Installation & Authentication",
+          "channel": "What Make Art",
+          "url": "https://www.youtube.com/watch?v=PPOL_hgMMLk",
+          "duration": "2:20"
+        },
+        {
+          "name": "終端機裡的 PR 全流程",
+          "kind": "demo",
+          "target": "GitHub CLI、Pull Request",
+          "dose": "用 gh pr create、gh pr list、gh pr checkout、gh pr merge 走完一輪，全程不開瀏覽器",
+          "title": "Use GitHub CLI For Command Line Pull Request Management // GitHub CLI Tutorial",
+          "channel": "goobar",
+          "url": "https://www.youtube.com/watch?v=Ku9_0Mftiic",
+          "duration": "12:07"
+        },
+        {
+          "name": "用 gh 盯住 Actions",
+          "kind": "demo",
+          "target": "GitHub CLI、GitHub Actions、Workflow 觸發事件",
+          "dose": "對任一個有 workflow 的 repo 跑 `gh run list` 與 `gh run view --log`，把失敗那步的 log 直接印在終端機",
+          "title": "GitHub Actions in your terminal with GitHub CLI - GitHub Checkout",
+          "channel": "GitHub",
+          "url": "https://www.youtube.com/watch?v=Nn8hYDhmizM",
+          "duration": "4:07"
+        },
+        {
+          "name": "把日常操作壓進一行指令",
+          "kind": "deep",
+          "target": "GitHub CLI",
+          "dose": "挑一個你每天在網頁上做的動作（開 issue、看 PR 狀態），寫成一行 gh 指令並存成 shell alias",
+          "title": "Streamline your repo workflow with Github CLI",
+          "channel": "Swashbuckling with Code",
+          "url": "https://www.youtube.com/watch?v=in_H8MbiHpw",
+          "duration": "12:52"
+        }
+      ]
+    },
+    {
+      "id": "ch2-u4",
+      "name": "Secrets 與變數：金鑰該放哪裡、絕對不該放哪裡",
+      "type": "foundation",
+      "assessment": "用 `gh secret set MY_TEST_KEY` 寫入一個假金鑰，然後回 Settings → Secrets 頁面確認你「看不到」它的值——只能覆寫不能讀回，這就是 Secret 與一般變數的分界。接著寫一個只有一行 `echo ${{ secrets.MY_TEST_KEY }}` 的 workflow 跑一次，log 裡應該顯示 `***` 而不是原文。最後刻意在同一步驟把金鑰拆成兩半再 echo，觀察遮罩失效——這一刻你才真的理解遮罩是字串比對，不是魔法。",
+      "tight": [
+        "把 Anthropic API 金鑰寫進程式碼或 .env 後 commit，公開 repo 幾分鐘內就會被掃走",
+        "以為 log 遮罩萬能，結果把 secret 經過 base64 或字串切割後外洩",
+        "該用 GitHub Environments 分環境的金鑰，全部塞在 repo 層級，測試環境誤打到正式",
+        "長期有效的靜態金鑰放著不轉，明明可以改用 OIDC 短期憑證"
+      ],
+      "weak": [
+        "分得清 GitHub Secrets 與一般 variables 各該放什麼",
+        "會用 GitHub Environments 把不同階段的金鑰與審核閘門隔開",
+        "知道金鑰不小心進版控時，該做的第一件事是撤銷而不是改歷史",
+        "了解 OIDC 短期憑證的存在，知道雲端部署可以完全不放靜態金鑰"
+      ],
+      "lesson": {
+        "title": "Secrets and Environment Variables in your GitHub Action",
+        "channel": "Dev Leonardo",
+        "url": "https://www.youtube.com/watch?v=dPLPSaFqJmY",
+        "duration": "8:12",
+        "why": "把 secrets 與環境變數在 Workflow YAML 裡的寫法、遮罩行為一次示範完，是後面每一章跑自動化前都得先做對的那一步。"
+      },
+      "drills": [
+        {
+          "name": "repo 層級與環境層級的分界",
+          "kind": "demo",
+          "target": "GitHub Secrets、GitHub Environments",
+          "dose": "同時建一個 repo secret 與一個 environment secret，在 workflow 裡各印一次，觀察哪一個需要 environment 才讀得到",
+          "title": "Manage Secrets in GitHub | GitHub Repository Secrets vs Environment Secrets",
+          "channel": "CoderDave",
+          "url": "https://www.youtube.com/watch?v=tXv_npAP90k",
+          "duration": "4:41"
+        },
+        {
+          "name": "金鑰已經推上去了怎麼辦",
+          "kind": "pitfall",
+          "target": "GitHub Secrets、Git 基礎",
+          "dose": "在測試 repo 故意 commit 一個假 .env 再推，照影片把它從歷史清掉，並先在心裡演練一次真實情境下的「先撤銷金鑰」",
+          "title": "How to Completely Remove .env/secrets File from Github Repository When Pushed By Mistake",
+          "channel": "devstuff",
+          "url": "https://www.youtube.com/watch?v=B3y-eH2Tkp8",
+          "duration": "4:30"
+        },
+        {
+          "name": "根本不要放靜態金鑰",
+          "kind": "deep",
+          "target": "OIDC 短期憑證、GitHub Secrets、GITHUB_TOKEN 權限",
+          "dose": "看完後在自己的 workflow 加上 `permissions: id-token: write`，理解這一行為什麼是 OIDC 的開關",
+          "title": "Authenticate GitHub Actions with AWS Using OIDC — No Secrets Needed",
+          "channel": "Integrations Ninjas",
+          "url": "https://www.youtube.com/watch?v=Sdzd4N6L5Hg",
+          "duration": "17:29"
+        }
+      ]
+    }
+  ]
+}

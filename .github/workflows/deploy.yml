@@ -1,0 +1,53 @@
+# push 到 main 就重新建置並部署到 Cloudflare Pages。
+#
+# 兩件刻意的設計，對應課程 CH5 教的東西：
+#   1. 部署前先跑 audit。配額不符或設定檔寫錯，寧可不上線。
+#   2. 用 environment 綁 production，需要的話可以在 repo 設定裡加必要審核者，
+#      讓這條流水線在部署前停下來等人點頭。
+#
+# 需要兩個 repository secret：
+#   CLOUDFLARE_API_TOKEN   權限含 Cloudflare Pages:Edit
+#   CLOUDFLARE_ACCOUNT_ID
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://ai-onduty.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安裝 uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: 建置
+        run: make build
+
+      - name: 稽核（沒過就不部署）
+        run: make audit
+
+      - name: 部署到 Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm exec --yes -- wrangler@4 pages deploy dist \
+            --project-name ai-onduty \
+            --branch main \
+            --commit-dirty=true

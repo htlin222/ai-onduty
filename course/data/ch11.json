@@ -1,0 +1,232 @@
+{
+  "chapter": "CH11",
+  "title": "Claude Code 的排程能力",
+  "units": [
+    {
+      "id": "ch11-u1",
+      "name": "排程代理：讓 Claude Code 依 cron 在雲端自己醒來",
+      "type": "capability",
+      "assessment": "在 Claude Code 裡建立一個排程任務，內容設成「檢查專案 README 有沒有提到已經被移除的指令，有就開一個 issue」。設定完成後把觸發時間改成五分鐘後，接著關掉終端機、闔上筆電。時間到了再回來看任務執行歷史：你應該看到一筆已完成的紀錄，包含它讀了哪些檔案、跑了哪些工具、最後產出什麼。如果歷史是空的，代表你其實建的是需要終端機開著的本機迴圈，而不是在雲端自己醒來的排程代理——這兩者的差別就是這個單元的全部重點。",
+      "tight": [
+        "把「迴圈」當成「排程」：迴圈要你的機器醒著，排程不用，關掉筆電就見真章",
+        "排程時間沒指定時區，用了自己以為的當地時間，結果在 UTC 的半夜觸發",
+        "第一次就排每 5 分鐘一次，Token 成本在你睡覺時安靜地燒掉一整個額度",
+        "任務描述寫得像聊天而不是像規格，agent 醒來時沒有你在旁邊補充，只能自由發揮"
+      ],
+      "weak": [
+        "能建立、修改、停用一個雲端排程任務，並讀懂它的執行歷史",
+        "能判斷一個需求該用排程代理、本機 cron 還是 GitHub Actions 的 schedule",
+        "能替排程任務寫出「不需要人在旁邊補充」的自足任務描述",
+        "能估算一個每日排程一個月大約會花掉多少 Token 成本"
+      ],
+      "lesson": {
+        "title": "Build a proactive agent workflow with Claude Code",
+        "channel": "Claude",
+        "url": "https://www.youtube.com/watch?v=eSP7PLTXNy8",
+        "duration": "22:04",
+        "why": "Anthropic 官方頻道，完整走一遍「讓 agent 主動在你不在的時候動起來」的工作流設計，是這一章唯一一支由產品方親自示範排程心智模型的影片。"
+      },
+      "drills": [
+        {
+          "name": "從零建一個雲端排程任務",
+          "kind": "demo",
+          "target": "Claude Code、Claude Code 排程、schedule 排程",
+          "dose": "跟著建一個每天早上跑的排程任務，然後把時間改成 10 分鐘後、關掉終端機驗證它真的自己醒來",
+          "title": "Claude Routines Just Dropped, And It's Perfect",
+          "channel": "Nick Saraev",
+          "url": "https://www.youtube.com/watch?v=j3aXJNu9804",
+          "duration": "18:08"
+        },
+        {
+          "name": "迴圈與排程的分界線",
+          "kind": "deep",
+          "target": "Claude Code 排程、Claude Code、冪等性",
+          "dose": "把你現在手上想自動化的三件事各自歸類：哪些非得用排程、哪些其實迴圈就夠",
+          "title": "Claude Code Loops vs Scheduled Tasks (Key Differences Explained)",
+          "channel": "Luke J Byrne (AI Luke)",
+          "url": "https://www.youtube.com/watch?v=n-2L3dKAxEA",
+          "duration": "7:27"
+        },
+        {
+          "name": "排程跑起來之後的帳單",
+          "kind": "pitfall",
+          "target": "Token 成本、Rate Limit、Claude Code 排程",
+          "dose": "算一次你的排程頻率 × 單次 Token 用量 × 30 天，如果數字嚇到你就把頻率降一級",
+          "title": "Claude Routines: The Hidden Costs Nobody Talks About",
+          "channel": "Better Stack",
+          "url": "https://www.youtube.com/watch?v=yVnsU-xqng4",
+          "duration": "9:56"
+        }
+      ]
+    },
+    {
+      "id": "ch11-u2",
+      "name": "用系統 cron 或 launchd 在本機定時叫起 Claude Code",
+      "type": "capability",
+      "assessment": "寫一支 shell 腳本，內容是用 headless 模式跑 `claude -p \"...你的任務...\"`，並把 stdout 導向一個帶日期的 log 檔。先在終端機手動執行一次，確認 log 有內容。接著用 crontab -e 或 launchd 的 plist 把它掛成每 10 分鐘一次，然後刻意關掉那個終端機視窗。20 分鐘後回來看 log 目錄：應該剛好多出兩個非空的檔案。如果檔案沒產生或是空的，去看 cron 的 MAILTO 或 launchd 的 StandardErrorPath，九成的原因是 cron 的 PATH 跟你互動 shell 的 PATH 不一樣，根本找不到 claude 這支執行檔。",
+      "tight": [
+        "cron 的環境變數跟你登入 shell 完全不同，PATH 找不到 claude、也讀不到 nvm 載入的 node",
+        "腳本裡用相對路徑，但 cron 的工作目錄是家目錄不是專案目錄",
+        "忘了寫 log，任務失敗時完全沒有任何線索可查",
+        "在互動模式而不是 headless 模式呼叫，排程一觸發就卡在等待輸入直到超時"
+      ],
+      "weak": [
+        "能用 headless 模式把 Claude Code 當成一支可以被腳本呼叫的 CLI",
+        "能寫出一條會動的 crontab 條目，並用絕對路徑與明確環境變數避開 PATH 陷阱",
+        "能替本機排程加上帶時間戳的結構化日誌，事後看得出每一次跑了什麼",
+        "能判斷什麼工作適合留在自己機器上跑，什麼該搬到雲端"
+      ],
+      "lesson": {
+        "title": "Claude Code Commands & Cron Jobs: Full Setup Tutorial",
+        "channel": "Allie K Miller",
+        "url": "https://www.youtube.com/watch?v=l6V0u3ZIgDI",
+        "duration": "29:56",
+        "why": "少數從頭到尾實際示範「把 Claude Code 掛上系統 cron」全套設定的影片，指令、腳本、排程條目都看得到，正好對上這個單元的動手目標。"
+      },
+      "drills": [
+        {
+          "name": "headless 模式：讓 Claude Code 可以被腳本呼叫",
+          "kind": "deep",
+          "target": "Headless 模式、Claude Code、結構化日誌",
+          "dose": "把你最常手動下的一個 Claude Code 指令改寫成一行 `claude -p`，確認不開互動介面也能跑完",
+          "title": "Building headless automation with Claude Code | Code w/ Claude",
+          "channel": "Anthropic",
+          "url": "https://www.youtube.com/watch?v=dRsjO-88nBs",
+          "duration": "20:59"
+        },
+        {
+          "name": "無人值守腳本的實際組裝",
+          "kind": "demo",
+          "target": "Headless 模式、Claude Code、Subagent",
+          "dose": "照著組一支自己的 headless 腳本，並在最後加上把結果寫進 log 檔的那一行",
+          "title": "Claude Code Headless Automation & Agent Workflows",
+          "channel": "ExamPro",
+          "url": "https://www.youtube.com/watch?v=lY_QdF0Nnio",
+          "duration": "27:49"
+        },
+        {
+          "name": "launchd 與 cron 的環境地雷",
+          "kind": "pitfall",
+          "target": "Claude Code 排程、Headless 模式、時區與 UTC",
+          "dose": "在你的 cron 條目最前面明確設定 PATH 與 SHELL，再跑一次確認差別",
+          "url": null,
+          "note": "查過 launchd plist tutorial、macos launchd claude agent automation、claude code launchd mac schedule、claude code crontab、cron job path environment variable not working 等 6 組關鍵字。macOS launchd 只有 6 年前的泛用教學（Just Another Dang How To）與一支一年前的概念解說（Victor on Software），兩者都完全沒有 Claude Code；而「cron 呼叫 CLI agent 時 PATH／cwd／非互動 shell 不同導致失敗」這個最常見的坑，沒有任何一支影片實際示範除錯過程。與其塞一支不對題的影片，這裡留白：請直接查 `man 5 crontab` 與 `man launchd.plist`，並在腳本開頭寫死絕對路徑。"
+        }
+      ]
+    },
+    {
+      "id": "ch11-u3",
+      "name": "Hooks：在事件發生的當下自動反應",
+      "type": "capability",
+      "assessment": "在專案的 .claude/settings.json 加一個 Stop hook，指向一支只做一件事的腳本：把當下時間與這次 session 的摘要 append 到 ~/claude-runs.log。存檔後在同一個專案下隨便跑一個小任務，等 Claude 回覆完畢，立刻 cat 那個 log 檔——應該剛好多出一行。接著故意把腳本最後改成 exit 1 再跑一次，觀察 Claude Code 有沒有把 hook 失敗訊息顯示出來。兩種結果你都親眼看到，才算真的掌握 hook 的觸發時機、傳入資料格式，以及失敗時的回饋路徑。",
+      "tight": [
+        "hook 腳本沒加執行權限，或第一行少了 shebang，靜靜地失敗且不易察覺",
+        "在 PreToolUse 做太重的事，每一次工具呼叫都被拖慢，agent 整體變得很鈍",
+        "hook 腳本本身寫得會 hang（等輸入、等網路），整個 session 跟著卡死",
+        "把 hook 當成安全邊界，但忘了它拿到的輸入本身就可能帶 Prompt Injection"
+      ],
+      "weak": [
+        "能說出常用 hook 事件各自在什麼時機觸發，以及能拿到什麼資料",
+        "能寫一個 Stop hook，在無人值守的任務結束時發出告警或通知",
+        "能用 PreToolUse hook 攔下你不想讓 agent 執行的危險指令",
+        "能替 hook 加上結構化日誌，讓每一次自動反應都留下可追查的紀錄"
+      ],
+      "lesson": {
+        "title": "I’m HOOKED on Claude Code Hooks: Advanced Agentic Coding",
+        "channel": "IndyDevDan",
+        "url": "https://www.youtube.com/watch?v=J5B9UGTuNoM",
+        "duration": "30:51",
+        "why": "現有 hooks 教學中最完整的一支，逐個事件實際寫腳本、實際觸發、實際看輸出，不是唸文件，正好撐得起這個單元的深度。"
+      },
+      "drills": [
+        {
+          "name": "官方版 hooks 三分鐘總覽",
+          "kind": "demo",
+          "target": "Hooks、Claude Code",
+          "dose": "看完立刻打開自己的 .claude/settings.json，確認 hooks 區塊該長什麼樣子",
+          "title": "Hooks in Claude Code",
+          "channel": "Claude",
+          "url": "https://www.youtube.com/watch?v=IkaPHiMDazM",
+          "duration": "3:22"
+        },
+        {
+          "name": "第一個 hook 的最小可行寫法",
+          "kind": "deep",
+          "target": "Hooks、Claude Code、結構化日誌",
+          "dose": "照著寫一個只會 echo 一行字的 hook，確認它真的被觸發後再往上加東西",
+          "title": "Claude Code - Getting Started with Hooks",
+          "channel": "Greg Baugues",
+          "url": "https://www.youtube.com/watch?v=8T0kFSseB58",
+          "duration": "11:53"
+        },
+        {
+          "name": "任務跑完通知你：無人值守的最後一哩",
+          "kind": "demo",
+          "target": "Hooks、告警、Claude Code 排程",
+          "dose": "把 Stop hook 接上你實際會看的管道（桌面通知或聊天機器人），排一個長任務驗證通知真的送到",
+          "title": "Claude Code Hooks: Get Notified When Tasks Finish",
+          "channel": "Joe Rhew",
+          "url": "https://www.youtube.com/watch?v=G9OBGn0h6LE",
+          "duration": "14:43"
+        }
+      ]
+    },
+    {
+      "id": "ch11-u4",
+      "name": "CLAUDE.md 與 subagent：讓無人值守的 agent 知道規矩",
+      "type": "capability",
+      "assessment": "在一個乾淨的專案寫一份 20 行以內的 CLAUDE.md，只寫三件事：用哪個套件管理器、禁止直接推 main、測試指令是什麼。另外建一個專門做 code review 的 subagent。接著開一個全新 session，只下一句「幫我加一個小功能並提交」，全程不再補充任何說明。觀察三件事：它有沒有用對套件管理器、有沒有先開分支、有沒有把 review 丟給那個 subagent。任何一項沒做到，回頭改 CLAUDE.md 的措辭再試一次，直到三項全中——這就是無人值守時你唯一還能施力的地方。",
+      "tight": [
+        "CLAUDE.md 寫成上千行的百科全書，重點被稀釋，agent 反而什麼都沒遵守",
+        "規則寫成建議語氣（「盡量」「建議」），沒有可驗證的硬性條件",
+        "把工具用法硬塞進 CLAUDE.md，其實該用 subagent 或 Hooks 來強制",
+        "subagent 的描述寫得太模糊，主 agent 永遠不知道什麼時候該叫它"
+      ],
+      "weak": [
+        "能寫出一份精簡、每一條都可被驗證的 CLAUDE.md",
+        "能判斷一條規矩該放 CLAUDE.md、該做成 subagent、還是該用 Hooks 強制執行",
+        "能建立一個職責單一、描述明確、會被主 agent 正確叫起的 subagent",
+        "能用「新 session 只下一句話」的方式驗證自己的規矩到底有沒有生效"
+      ],
+      "lesson": {
+        "title": "15 分鐘學完 CLAUDE.md：從入門到精通",
+        "channel": "Gary Chen",
+        "url": "https://www.youtube.com/watch?v=wj7mHCviMvs",
+        "duration": "16:26",
+        "why": "六天前才發布，是目前最新且結構最完整的 CLAUDE.md 中文教學，從最小可行版本一路講到分層與常見反模式，正好對應無人值守最需要的「規矩要寫得可驗證」。"
+      },
+      "drills": [
+        {
+          "name": "官方怎麼定義這個檔案",
+          "kind": "demo",
+          "target": "CLAUDE.md、Claude Code",
+          "dose": "把自己現有的 CLAUDE.md 砍到只剩官方示範的那幾類內容，再看 agent 行為有沒有變差",
+          "title": "The CLAUDE.md file",
+          "channel": "Claude",
+          "url": "https://www.youtube.com/watch?v=O0FGCxkHM-U",
+          "duration": "3:01"
+        },
+        {
+          "name": "建立第一個 subagent",
+          "kind": "deep",
+          "target": "Subagent、Claude Code、CLAUDE.md",
+          "dose": "建一個職責單一的 code review subagent，並在新 session 用一句話驗證它會被自動叫起",
+          "title": "Claude Code Tutorial #8 - Subagents",
+          "channel": "Net Ninja",
+          "url": "https://www.youtube.com/watch?v=Phr7vBx9yFQ",
+          "duration": "10:55"
+        },
+        {
+          "name": "什麼時候不該寫進 CLAUDE.md",
+          "kind": "pitfall",
+          "target": "CLAUDE.md、Hooks、Subagent",
+          "dose": "挑出你 CLAUDE.md 裡最常被忽略的那一條，改成 Hooks 或 subagent 來強制，再驗一次",
+          "title": "How to actually force Claude Code to use the right CLI (don't use CLAUDE.md)",
+          "channel": "Matt Pocock",
+          "url": "https://www.youtube.com/watch?v=3CSi8QAoN-s",
+          "duration": "6:51"
+        }
+      ]
+    }
+  ]
+}

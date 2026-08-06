@@ -1,0 +1,77 @@
+# 這門課自己吃自己的狗糧。
+#
+# 課程收錄 200 多支第三方 YouTube 影片，它們會被下架、轉私人、關閉嵌入——
+# 而且發生時不會有任何人通知你。這正是 CH12 講的那件事：
+# 無人值守真正的成本不在建置，在它壞掉時沒人知道。
+#
+# 所以這裡放一個排程，每週重打一次每支影片的 oEmbed，死掉就開 issue 來吵你。
+#
+# 這個 workflow 本身也示範了 CH6 講的 Actions 排程限制：
+#   1. schedule 只是盡力而為，高負載時會延遲甚至被丟棄
+#   2. 公開 repo 連續 60 天沒有活動，這個排程會被 GitHub 自動停用
+#   3. 所以留了 workflow_dispatch 當逃生門，可以隨時手動觸發
+# 分鐘數寫成 17 而不是 0，是為了避開整點的尖峰佇列。
+name: verify-links
+
+on:
+  schedule:
+    - cron: "17 3 * * 1" # 每週一 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安裝 uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: 重驗每支影片連結
+        id: verify
+        run: |
+          set -o pipefail
+          make verify 2>&1 | tee verify.log
+
+      - name: 連結失效就開 issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let log = '';
+            try {
+              log = fs.readFileSync('verify.log', 'utf8').slice(-4000);
+            } catch {
+              log = '（沒有讀到 verify.log，請直接看上一個步驟的輸出）';
+            }
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `連結驗證失敗 — ${new Date().toISOString().slice(0, 10)}`,
+              labels: ['broken-link'],
+              body: [
+                '每週的連結驗證失敗了，代表課程裡有影片被下架、轉私人或關閉嵌入。',
+                '',
+                `執行紀錄：${run}`,
+                '',
+                '修法：用 `uv run python tools/yt_search.py "關鍵字"` 找替代影片，',
+                '驗證後改掉對應的 `course/data/chN.json`，再跑 `uv run python tools/yt_meta.py`。',
+                '真的找不到替代品，就把該格改成 `"url": null` 並寫清楚 `note`。',
+                '',
+                '<details><summary>驗證輸出（末段）</summary>',
+                '',
+                '```',
+                log,
+                '```',
+                '',
+                '</details>',
+              ].join('\n'),
+            });

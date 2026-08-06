@@ -1,0 +1,429 @@
+{
+  "$schema": "../src/build/course.schema.json",
+  "site": {
+    "project": "ai-onduty",
+    "name": "無人值守",
+    "url": "https://ai-onduty.pages.dev",
+    "locale": "zh-Hant",
+    "ogLocale": "zh_TW",
+    "brandIcon": "bot",
+    "title": "無人值守 — GitHub Actions、Cloudflare Cron 與 Claude Code 排程的自動化課程",
+    "description": "從第一個 workflow 綠燈，到 Cloudflare Cron Triggers、有狀態的排程、把 Claude Code 放進 CI 自己跑。49 個單元教你部署一個你不在也會上班的自動化，而且每支影片都標了在 2026 年還能不能照做。",
+    "ogDescription": "觸發器、執行環境、狀態、憑證、可觀測性——把 AI 從你手上的工具，變成一個有排程、有 CI、會自己 commit 的同事。49 單元、13 題官方文件時效查核。",
+    "keywords": [
+      "GitHub Actions",
+      "CI/CD",
+      "Cloudflare Workers",
+      "Cron Triggers",
+      "Claude Code",
+      "自動化",
+      "排程",
+      "無伺服器"
+    ],
+    "audience": "想把重複工作交給機器、但不想從零學 DevOps 的工程師與技術型工作者",
+    "about": [
+      "持續整合與部署",
+      "無伺服器運算",
+      "排程任務",
+      "AI Agent 自動化"
+    ],
+    "learningResourceType": [
+      "影片課程",
+      "實作教學",
+      "自我檢核"
+    ]
+  },
+  "hero": {
+    "eyebrow": "自學課程",
+    "heading": "把工作交出去，然後真的不用在場",
+    "lede": "十三個章節、{units} 個單元，從第一個 workflow 綠燈一路做到 Cloudflare Cron 與 Claude Code 排程，涵蓋 {problems} 項核心能力。每個單元都告訴你三件事：<strong>怎麼確認你真的會了</strong>、<strong>該踩哪些坑</strong>，以及<strong>這支影片的做法在 2026 年還成不成立</strong>。"
+  },
+  "ui": {
+    "searchPlaceholder": "搜尋單元、指令或技術名詞…",
+    "tabs": {
+      "course": "課程內容",
+      "player": "上課模式",
+      "stance": "這門課的立場"
+    },
+    "progressLabel": "學習進度",
+    "facetLabel": "依技術棧篩選",
+    "assessmentLabel": "怎麼確認你真的會了",
+    "tightLabel": "最常踩的坑",
+    "weakLabel": "學完你能做到",
+    "lessonLabel": "主課",
+    "drillEvidenceLabel": "延伸影片的來源",
+    "unitEvidenceLabel": "時效查核",
+    "stats": [
+      {
+        "icon": "layers",
+        "field": "units",
+        "label": "個單元"
+      },
+      {
+        "icon": "clock",
+        "field": "duration",
+        "label": "課程時長"
+      },
+      {
+        "icon": "book-open",
+        "field": "lesson_units",
+        "label": "堂主課"
+      },
+      {
+        "icon": "film",
+        "field": "drill_units",
+        "label": "支延伸影片"
+      },
+      {
+        "icon": "zap",
+        "field": "problem_units",
+        "label": "項核心能力"
+      },
+      {
+        "icon": "shield-check",
+        "field": "evidence_checked",
+        "label": "題時效查核"
+      }
+    ],
+    "unitTypes": {
+      "capability": "核心能力",
+      "foundation": "基礎",
+      "guide": "說明",
+      "concept": "觀念"
+    },
+    "evidenceRows": [
+      {
+        "field": "summary",
+        "label": "查核結論"
+      },
+      {
+        "field": "official",
+        "label": "官方現行做法"
+      },
+      {
+        "field": "drift",
+        "label": "影片與現況的落差"
+      },
+      {
+        "field": "versions",
+        "label": "版本與適用期間"
+      },
+      {
+        "field": "cost",
+        "label": "費用與額度"
+      },
+      {
+        "field": "breaking",
+        "label": "照做會壞的地方",
+        "type": "flags"
+      },
+      {
+        "field": "caveats",
+        "label": "課程須誠實告知"
+      }
+    ],
+    "problemType": "capability",
+    "facetClear": "清除技術篩選",
+    "facetPrefix": "技術",
+    "emptyTitle": "找不到符合的內容",
+    "emptyHint": "換個關鍵字或清除技術篩選再試一次。",
+    "playlistSearch": "搜尋播放清單…",
+    "prevLabel": "上一部影片",
+    "nextLabel": "下一部影片",
+    "doneLabel": "完成",
+    "openExternal": "在 YouTube 開啟",
+    "moreLabel": "選片理由與自我檢核",
+    "discussLabel": "討論",
+    "discussNote": "留言會同步到 GitHub Discussions，需要 GitHub 帳號才能發言。每支影片各有一串討論——影片過期了、指令改了，就在這裡講一聲。",
+    "lessonNoun": "堂主課",
+    "drillNoun": "支延伸影片",
+    "drillNounShort": "支延伸",
+    "unitNoun": "個單元",
+    "kindFilterLabel": "影片類型篩選",
+    "missingTitle": "尚未找到合格影片",
+    "missingHint": "這個主題太新或太冷門，YouTube 上還沒有品質足夠的教學",
+    "lessonLangLabel": "主課語言",
+    "watchLabel": "觀看教學",
+    "facetFilterHint": "篩選涉及 {name} 的內容",
+    "evidenceSource": "官方文件",
+    "evidenceSourceLink": "開啟官方文件"
+  },
+  "kinds": [
+    {
+      "id": "demo",
+      "label": "跟著做",
+      "tone": "accent"
+    },
+    {
+      "id": "deep",
+      "label": "挖原理",
+      "tone": "success"
+    },
+    {
+      "id": "pitfall",
+      "label": "踩坑與除錯",
+      "tone": "danger"
+    }
+  ],
+  "grades": [
+    {
+      "id": "current",
+      "label": "現行有效",
+      "tone": "success"
+    },
+    {
+      "id": "drifted",
+      "label": "已飄移",
+      "tone": "attention"
+    },
+    {
+      "id": "deprecated",
+      "label": "已淘汰",
+      "tone": "danger"
+    },
+    {
+      "id": "undocumented",
+      "label": "無官方依據",
+      "tone": "neutral"
+    }
+  ],
+  "languages": {
+    "zh": "繁中",
+    "en": "English"
+  },
+  "taxonomy": {
+    "facets": "taxonomy.stack"
+  },
+  "nav": [
+    {
+      "title": "地基",
+      "chapters": [
+        "CH0",
+        "CH1",
+        "CH2"
+      ]
+    },
+    {
+      "title": "GitHub Actions",
+      "chapters": [
+        "CH3",
+        "CH4",
+        "CH5",
+        "CH6"
+      ]
+    },
+    {
+      "title": "Cloudflare Workers",
+      "chapters": [
+        "CH7",
+        "CH8",
+        "CH9"
+      ]
+    },
+    {
+      "title": "Claude Code 與生產化",
+      "chapters": [
+        "CH10",
+        "CH11",
+        "CH12"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "code": "CH0",
+      "title": "課程使用說明",
+      "icon": "book-open",
+      "source": "ch0",
+      "units": 1,
+      "drills": 0
+    },
+    {
+      "code": "CH1",
+      "title": "無人值守的心智模型",
+      "icon": "workflow",
+      "source": "ch1",
+      "units": 4,
+      "drills": 12
+    },
+    {
+      "code": "CH2",
+      "title": "Git 與 GitHub 的最小必要",
+      "icon": "git-branch",
+      "source": "ch2",
+      "units": 4,
+      "drills": 14
+    },
+    {
+      "code": "CH3",
+      "title": "GitHub Actions 入門",
+      "icon": "circle-play",
+      "source": "ch3",
+      "units": 5,
+      "drills": 22
+    },
+    {
+      "code": "CH4",
+      "title": "CI：讓錯誤在你睡覺時被抓到",
+      "icon": "bug",
+      "source": "ch4",
+      "units": 4,
+      "drills": 18
+    },
+    {
+      "code": "CH5",
+      "title": "CD：自動部署與審核閘門",
+      "icon": "rocket",
+      "source": "ch5",
+      "units": 4,
+      "drills": 18
+    },
+    {
+      "code": "CH6",
+      "title": "Actions 排程的真相",
+      "icon": "timer",
+      "source": "ch6",
+      "units": 3,
+      "drills": 11
+    },
+    {
+      "code": "CH7",
+      "title": "Cloudflare Workers 入門",
+      "icon": "cloud",
+      "source": "ch7",
+      "units": 4,
+      "drills": 18
+    },
+    {
+      "code": "CH8",
+      "title": "Cron Triggers：邊緣端的心跳",
+      "icon": "alarm-clock",
+      "source": "ch8",
+      "units": 4,
+      "drills": 18
+    },
+    {
+      "code": "CH9",
+      "title": "有狀態的排程",
+      "icon": "database",
+      "source": "ch9",
+      "units": 4,
+      "drills": 16
+    },
+    {
+      "code": "CH10",
+      "title": "把 Claude Code 放進 CI",
+      "icon": "bot",
+      "source": "ch10",
+      "units": 4,
+      "drills": 14
+    },
+    {
+      "code": "CH11",
+      "title": "Claude Code 的排程能力",
+      "icon": "calendar-clock",
+      "source": "ch11",
+      "units": 4,
+      "drills": 12
+    },
+    {
+      "code": "CH12",
+      "title": "生產化：安全、成本與觀測",
+      "icon": "shield-alert",
+      "source": "ch12",
+      "units": 4,
+      "drills": 14
+    }
+  ],
+  "audit": {
+    "duration": {
+      "lesson": {
+        "min": "4:00",
+        "max": "45:00"
+      },
+      "drill": {
+        "min": "1:00",
+        "max": "35:00"
+      }
+    },
+    "driftSeconds": 30,
+    "minViews": 1000,
+    "metaCoverage": 1,
+    "drillsPerUnit": {
+      "min": 2,
+      "max": 8
+    },
+    "maxSharedVideos": 40,
+    "requireAssessment": [
+      "capability"
+    ],
+    "minAssessmentChars": 80,
+    "minCitations": 1,
+    "allowMissingUrls": 14
+  },
+  "evidenceAlias": {
+    "ch6-u1": "concept-1",
+    "ch8-u4": "concept-2",
+    "ch10-u4": "concept-3",
+    "ch12-u4": "concept-4"
+  },
+  "stance": {
+    "title": "這門課的立場",
+    "intro": "在做這門課之前，我們先把四個最根本的問題丟回官方文件查證：GitHub Actions 的 schedule 準時嗎？Cloudflare Cron Triggers 保證執行嗎？把 AI agent 放進 CI 的真正難題是什麼？以及——一個沒人看的自動化壞掉了，你要多久才會發現？答案都不太好聽，但把它講清楚，比賣一個「設定好就一勞永逸」的承諾誠實得多。以下每一條結論都附官方文件連結，你可以自己去查。",
+    "verdicts": {
+      "concept-1": "GitHub Actions 的 schedule 是「盡力而為」，不是準時鬧鐘，而且會自己休眠。",
+      "concept-2": "Cloudflare Cron Triggers 比 Actions 準，但仍不保證恰好一次。",
+      "concept-3": "把 agent 放進 CI，難的從來不是排程，是權限邊界與提示注入。",
+      "concept-4": "無人值守真正的成本不在建置，在於它壞掉時沒人知道。"
+    },
+    "outroTitle": "所以這門課的定位是什麼？",
+    "outro": "這門課教的是<strong>把一件重複的事，交給一個會在你不在時執行、而且壞了會叫你的系統</strong>。它不承諾「設定一次就永遠不用管」——那是自動化最貴的謊言。排程會延遲、額度會用完、憑證會過期、上游 API 會改、agent 會把 token 燒光。真正的無人值守不是沒人管，是<strong>把「有人要管」的部分縮小到幾分鐘、而且讓系統主動來找你</strong>。所以 CH12 生產化不是選修，是這門課的終點。"
+  },
+  "landing": {
+    "howTitle": "怎麼用這門課",
+    "steps": [
+      {
+        "icon": "clipboard-check",
+        "title": "先看驗收標準",
+        "body": "每個單元都寫了「怎麼確認你真的會了」——不是「你應該懂了」，是一個你可以自己跑、自己看結果的檢核。看不懂驗收標準，就先別往下。"
+      },
+      {
+        "icon": "rocket",
+        "title": "跟著部署",
+        "body": "每章結束時你手上會多一個真的在跑的東西：一個綠燈的 workflow、一個上線的 Worker、一個每天自己醒來的排程。全部走免費額度。"
+      },
+      {
+        "icon": "shield-check",
+        "title": "順便查時效",
+        "body": "技術影片最大的問題不是講錯，是過期。每個單元都對照過官方文件，標成現行有效、已飄移或已淘汰——照做會壞的地方直接寫在標題列。"
+      }
+    ],
+    "stanceTitle": "開始之前，先知道這件事",
+    "stanceLede": "我們把四個最根本的問題丟回官方文件查證，答案沒有想像中好聽。與其等你的排程漏跑三天才發現，不如一開始就講清楚。",
+    "chaptersTitle": "十三個章節，從第一個綠燈到自己會叫的系統",
+    "ctaTitle": "準備好就開始",
+    "ctaLede": "{units} 個單元、{videos} 支影片，全部免費。進度存在你自己的瀏覽器裡，沒有帳號、沒有後端。"
+  },
+  "footer": {
+    "disclaimer": "<strong>時效聲明。</strong>這是一門靠第三方 YouTube 影片組成的策展課程，而 CI/CD 與雲端平台的介面、指令與計費<strong>變動得比影片下架還快</strong>。每個單元的「時效查核」反映的是查核當下對照官方文件的結果，不等於此刻仍然成立。動手前請以各平台官方文件為準；牽涉金鑰、部署權限與計費額度的操作，請先在測試用的 repo 與帳號上跑過。",
+    "credits": "影片為 YouTube 上第三方創作者的作品，版權歸原頻道所有，本站僅提供連結。"
+  },
+  "llms": {
+    "summary": "這是一門免費的線上自學課程，主題是無人值守的自動化：GitHub Actions CI/CD、Cloudflare Workers Cron Triggers，以及把 Claude Code 排程起來自己執行。共 {units} 個單元、{problems} 項核心能力。所有影片皆為 YouTube 上第三方創作者的作品，本站僅提供策展與連結。",
+    "stanceIntro": "課程中 {evidence} 個主題全部對照官方文件做過時效查核，結果照實呈現，包含對課程本身不利的部分：",
+    "stanceConclusion": "簡言之：排程與 CI 都是「盡力而為」而非「保證準時」，把 AI agent 放進無人值守流程的難題在權限與提示注入而非排程本身，而自動化真正的成本是它壞掉時沒人知道。這門課的終點是可觀測性，不是設定檔。",
+    "disclaimer": "CI/CD 與雲端平台的介面與計費變動極快，時效查核僅反映查核當下的官方文件狀態。動手前請以官方文件為準。"
+  },
+  "discussions": {
+    "provider": "giscus",
+    "repo": "htlin222/ai-onduty",
+    "repoId": "R_kgDOTveUCQ",
+    "category": "General",
+    "categoryId": "DIC_kwDOTveUCc4DCx1M",
+    "mapping": "specific",
+    "termPrefix": "video",
+    "lang": "zh-TW",
+    "reactions": true,
+    "inputPosition": "top"
+  }
+}

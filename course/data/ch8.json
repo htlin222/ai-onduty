@@ -1,0 +1,297 @@
+{
+  "chapter": "CH8",
+  "title": "Cron Triggers：邊緣端的心跳",
+  "units": [
+    {
+      "id": "ch8-u1",
+      "name": "scheduled handler：Worker 的第二個入口",
+      "type": "capability",
+      "assessment": "建一個新 Worker，在 wrangler.jsonc 加上 triggers.crons 設為每分鐘一次，並在同一份程式碼裡同時匯出 fetch 與 scheduled 兩個 handler，scheduled 內用 console.log 印出 event.scheduledTime 與 event.cron。deploy 之後不要用瀏覽器打它，只開著 wrangler tail 等三分鐘，你應該看到三筆自動出現的日誌，而且 fetch handler 一次都沒被呼叫。接著在 Dashboard 的 Worker 設定頁確認 Cron Triggers 區塊列出你設的排程、並顯示上次觸發時間。能講清楚「為什麼沒有人發 request 它也會跑」以及「這兩個 handler 共用同一份 env bindings」，這一單元才算過。",
+      "tight": [
+        "以為 scheduled handler 也能拿到 Request 或回傳 Response——它沒有 request，回傳值也不會被任何人讀取",
+        "wrangler.jsonc 裡加了 crons 卻忘了重新 deploy，本機看得到設定、線上根本沒有排程",
+        "把 fetch handler 的邏輯直接複製過來，忘了 scheduled 沒有 request 就沒有 URL、header、client IP 可用",
+        "免費方案的 Cron Triggers 有數量與頻率上限，一個帳號塞太多排程會直接被拒絕部署"
+      ],
+      "weak": [
+        "能在同一支 Worker 同時匯出 fetch 與 scheduled，並說明兩者共用哪些 bindings",
+        "能用 wrangler.jsonc 的 triggers.crons 宣告排程，deploy 後在 Dashboard 驗證它真的掛上去了",
+        "能判斷一個自動化任務該用 Cron Triggers、還是該用 GitHub Actions 的 schedule",
+        "能從 event.scheduledTime 與 event.cron 判斷這次觸發是哪一條排程、原定時間是幾點"
+      ],
+      "lesson": {
+        "title": "Building serverless applications with Cloudflare Workers' Cron Job Scheduler and Key Value Store",
+        "channel": "Cloudflare Developers",
+        "url": "https://www.youtube.com/watch?v=m3uhFpGOTB8",
+        "duration": "29:32",
+        "why": "官方頻道唯一一支從頭到尾實作 Cron 排程 Worker 的長片，把 scheduled 入口、wrangler 設定與 KV 存取一次串起來，正好是本單元要建立的心智模型。"
+      },
+      "drills": [
+        {
+          "name": "先看懂 Worker 是什麼東西",
+          "kind": "demo",
+          "target": "Cloudflare Workers、fetch handler、wrangler",
+          "dose": "跑一次 npm create cloudflare@latest，把預設的 fetch handler 部署上去並用瀏覽器打通",
+          "title": "Cloudflare Workers Explained",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=WDhruDqb5nM",
+          "duration": "5:23"
+        },
+        {
+          "name": "中文零基礎導覽與本機開發環境",
+          "kind": "demo",
+          "target": "Cloudflare Workers、wrangler、Bindings",
+          "dose": "照著影片把本機 wrangler dev 環境裝起來，確認 localhost:8787 有回應",
+          "title": "cloudflare worker是什么？零基础教程，代码详解，本地开发环境，cloudflare浑身都是宝",
+          "channel": "技术爬爬虾  TechShrimp",
+          "url": "https://www.youtube.com/watch?v=2BfZO_LT6jA",
+          "duration": "16:36"
+        },
+        {
+          "name": "最小可用的排程自動化樣板",
+          "kind": "demo",
+          "target": "Cron Triggers、scheduled handler、GitHub Secrets",
+          "dose": "把影片的排程貼文範例改成你自己的目標 API，先讓它每小時打一次並印出回應碼",
+          "title": "Automate Bluesky Posts using Cloudflare Workers, Cron Triggers, and the Bluesky API!",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=489fB42i_zA",
+          "duration": "1:23"
+        },
+        {
+          "name": "把排程接上外部 API 的完整走法",
+          "kind": "deep",
+          "target": "Cron Triggers、scheduled handler、Bindings、Anthropic API 金鑰",
+          "dose": "在 scheduled handler 裡呼叫一個需要金鑰的外部 API，金鑰用 wrangler secret put 存進去而不是寫死",
+          "title": "Automate AI-Generated Posts to Bluesky with Cloudflare Workers, Cron Triggers, and the Bluesky API",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=JDj724eUx6o",
+          "duration": "6:15"
+        },
+        {
+          "name": "外部視角：實際動手才會撞到的事",
+          "kind": "pitfall",
+          "target": "Cloudflare Workers、wrangler、Workers 免費額度",
+          "dose": "對照自己第一次 deploy 卡住的地方，記下三個和影片作者踩到同一顆的雷",
+          "title": "CloudFlare Workers are Easier than I Expected",
+          "channel": "TomDoesTech",
+          "url": "https://www.youtube.com/watch?v=-76ljASKBw4",
+          "duration": "9:51"
+        }
+      ]
+    },
+    {
+      "id": "ch8-u2",
+      "name": "Cron 運算式與多重排程設定",
+      "type": "capability",
+      "assessment": "不查表、直接手寫出四條運算式：每五分鐘、每天台北時間早上九點、每週一到週五的整點、每月一號零時。寫完再用 crontab.guru 之類的工具逐條對答案，錯的那條要能講出自己誤解了哪一個欄位。接著在 wrangler.jsonc 的 triggers.crons 陣列一次放三條不同排程並部署，在 scheduled handler 裡用 event.cron 做 switch 分流，讓三條排程各自印出不同訊息。開著 wrangler tail 觀察至少兩種排程真的分別命中不同分支。最後回答：你寫的『早上九點』在 Cloudflare 上實際是幾點觸發？",
+      "tight": [
+        "Cron Triggers 一律以 UTC 計算，沒有時區設定可調，寫 0 9 * * * 在台北是下午五點",
+        "搞混第五欄星期與第三欄日期：兩者同時指定時是 OR 不是 AND，會比你想的觸發更頻繁",
+        "把 */5 當成「從我部署那一刻起每五分鐘」，其實是「分鐘數能被 5 整除時」",
+        "排程時間只是「不早於」的承諾，平台會有數十秒到數分鐘的抖動，別拿它當精準計時器"
+      ],
+      "weak": [
+        "能不查文件寫出五欄 cron 運算式，並解釋 *、*/n、a-b、a,b 各自的語意",
+        "能在一支 Worker 上掛多條排程，並用 event.cron 把不同排程導到不同邏輯",
+        "能把「台北時間某點」正確換算成 UTC 運算式，並說明日光節約時間為何不影響台灣",
+        "能判斷一個需求該用高頻排程還是事件驅動，避免每分鐘跑一次卻只為了等一件事"
+      ],
+      "lesson": {
+        "title": "Cron Jobs For Beginners | Linux Task Scheduling",
+        "channel": "Akamai Developers",
+        "url": "https://www.youtube.com/watch?v=v952m13p-b4",
+        "duration": "12:47",
+        "why": "cron 五欄語法是跨平台通用的，這支把每個欄位與特殊符號講得最乾淨，學完直接能套到 wrangler.jsonc 與 GitHub Actions 的 schedule。"
+      },
+      "drills": [
+        {
+          "name": "五個欄位逐格拆解",
+          "kind": "deep",
+          "target": "Cron 運算式、schedule 排程",
+          "dose": "把影片示範的每一條運算式抄下來，蓋住答案自己重寫一次再對照",
+          "title": "How to write Cron expression | Cron expression tutorial | Cron Job | Cron schedule",
+          "channel": "Carried Thoughts",
+          "url": "https://www.youtube.com/watch?v=wtLx8KqASEs",
+          "duration": "5:51"
+        },
+        {
+          "name": "把邊界情況一次講到底",
+          "kind": "deep",
+          "target": "Cron 運算式、時區與 UTC",
+          "dose": "設計一條「每月最後一個工作日」的需求，試著寫出來並說明為何純 cron 做不到",
+          "title": "cron Expressions",
+          "channel": "John Savill's Technical Training",
+          "url": "https://www.youtube.com/watch?v=MlNeVGC0GUs",
+          "duration": "22:46"
+        },
+        {
+          "name": "同一套語法搬到 GitHub Actions",
+          "kind": "demo",
+          "target": "schedule 排程、Workflow 觸發事件、Workflow YAML",
+          "dose": "在一個測試 repo 加上 on.schedule 的 workflow，跟你的 Worker 排程寫成同一條運算式互相對照",
+          "title": "Schedule GitHub Actions Using Cron Expressions",
+          "channel": "Talking tech with Techielass",
+          "url": "https://www.youtube.com/watch?v=kh7piyS2XeE",
+          "duration": "4:51"
+        },
+        {
+          "name": "時區這顆雷長什麼樣",
+          "kind": "pitfall",
+          "target": "時區與 UTC、Cron 運算式",
+          "dose": "把自己所有排程換算成 UTC 寫進註解，並在 handler 裡把 scheduledTime 同時印出 UTC 與本地時間",
+          "title": "Cronjob in specific timezone in Centos - CRON_TZ variable",
+          "channel": "Sagar S (Vishal)",
+          "url": "https://www.youtube.com/watch?v=_qeFL_kKnpM",
+          "duration": "1:36"
+        }
+      ]
+    },
+    {
+      "id": "ch8-u3",
+      "name": "ctx.waitUntil：讓背景工作跑完再收工",
+      "type": "capability",
+      "assessment": "寫兩個版本的 scheduled handler：A 版直接呼叫一個會慢三秒的 fetch 但不 await、也不 waitUntil；B 版把同一個 Promise 交給 ctx.waitUntil。兩版都部署後開 wrangler tail 觀察，A 版你會看到 handler 早早結束、後續的 log 或寫入時有時無，B 版則每次都完整跑完。再加一步：讓被呼叫的 API 隨機失敗，觀察沒有重試邏輯時資料會少一筆，然後補上重試加退避，並讓寫入帶上以 scheduledTime 為 key 的冪等保護，確認重跑同一次排程不會產生第二筆資料。",
+      "tight": [
+        "在 scheduled 裡開了 Promise 卻沒 await 也沒 waitUntil，handler 一回傳 runtime 就可能直接砍掉它",
+        "把 waitUntil 當成無限延長券：它只延長生命週期，CPU 時間與整體執行上限仍然存在",
+        "waitUntil 裡的錯誤不會冒泡到 handler，沒自己包 try/catch 就會靜靜地失敗",
+        "重試沒有退避與上限，遇到下游 Rate Limit 時會把自己打成雪崩",
+        "排程重複觸發時沒有冪等鍵，同一件事被做了兩次才發現帳算錯"
+      ],
+      "weak": [
+        "能分辨 await、fire-and-forget、ctx.waitUntil 三者在 Worker 生命週期上的差別",
+        "能把「主要工作先完成、次要工作丟背景」的模式寫進 scheduled handler",
+        "能替背景工作補上有上限的指數退避重試，並記錄每次重試的結構化日誌",
+        "能用冪等鍵讓同一次排程被重跑時不產生重複副作用"
+      ],
+      "lesson": {
+        "title": "Service Workers - waitUntil, skipWaiting, and claim methods",
+        "channel": "Steve Griffith - Prof3ssorSt3v3",
+        "url": "https://www.youtube.com/watch?v=nhkpOK3NfW0",
+        "duration": "18:52",
+        "why": "Cloudflare 的 ctx.waitUntil 直接沿用 Service Worker 的 ExtendableEvent.waitUntil 語意，這支把「延長事件生命週期直到 Promise 完成」講得最完整，是理解 Worker 背景工作的正確源頭。"
+      },
+      "drills": [
+        {
+          "name": "為什麼要把慢工作丟到背景",
+          "kind": "deep",
+          "target": "waitUntil、Queues、重試與退避",
+          "dose": "列出你排程裡三個最慢的步驟，判斷哪些可以移出主流程交給 waitUntil 或 Queues",
+          "title": "Avoiding long running HTTP API requests.",
+          "channel": "CodeOpinion",
+          "url": "https://www.youtube.com/watch?v=2yUnY61zdAk",
+          "duration": "7:24"
+        },
+        {
+          "name": "重跑一次不會壞掉的設計",
+          "kind": "pitfall",
+          "target": "冪等性、Workers KV、Cron Triggers",
+          "dose": "替你的排程任務設計一把冪等鍵，用 KV 記錄已處理過的 scheduledTime 並在入口先擋一次",
+          "title": "Idempotency - What it is and How to Implement it",
+          "channel": "Alex Hyett",
+          "url": "https://www.youtube.com/watch?v=XAccGbtl3Z8",
+          "duration": "8:05"
+        },
+        {
+          "name": "退避與抖動：不要把下游打死",
+          "kind": "pitfall",
+          "target": "重試與退避、Rate Limit",
+          "dose": "把背景工作的重試改成最多三次的指數退避加隨機抖動，並記錄實際等待毫秒數",
+          "title": "Retry Strategies: Exponential Backoff & Jitter Explained",
+          "channel": "CodeLucky",
+          "url": "https://www.youtube.com/watch?v=NByH-cau97A",
+          "duration": "4:28"
+        },
+        {
+          "name": "waitUntil 撐不住時的下一步",
+          "kind": "demo",
+          "target": "waitUntil、Queues、Durable Objects",
+          "dose": "把一個超過 Worker 執行上限的多步驟任務改寫成 Workflow 的分步骨架",
+          "title": "Cloudflare Workflows: The Newest Developer Platform Primitive at Cloudflare",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=slS4RBV0SBk",
+          "duration": "7:35"
+        }
+      ]
+    },
+    {
+      "id": "ch8-u4",
+      "name": "觀測與手動觸發：wrangler tail、在本機測 scheduled 事件",
+      "type": "capability",
+      "assessment": "先在本機用 wrangler dev 啟動你的 Worker，透過本機的 __scheduled 測試路徑（帶上 cron 參數）手動打一次排程，確認 scheduled handler 立刻在終端機印出日誌，不必等到整點。接著把 Worker 部署上去，開一個終端機跑 wrangler tail，另一個終端機或 Dashboard 觸發一次，確認遠端日誌即時流出來。最後在 wrangler.jsonc 打開 observability，故意讓 handler 丟一個例外，去 Dashboard 的 Logs 頁面用欄位查詢把那筆錯誤撈出來，並說明你的日誌裡少了哪些欄位會讓事後查不到原因。",
+      "tight": [
+        "只在整點乾等排程來驗證，沒用本機 __scheduled 觸發，一個小改動要花一小時才知道對錯",
+        "wrangler tail 是即時串流，你沒開著的那段時間沒有回放，錯過就真的沒了",
+        "沒開 observability 也沒接 Logpush，線上出事只剩「它就是沒跑」四個字",
+        "日誌全用 console.log 印字串，沒有 cron、scheduledTime、任務 id 這些可過濾的欄位",
+        "排程靜靜失敗沒有任何告警，等到下游發現資料斷了已經是好幾天以後"
+      ],
+      "weak": [
+        "能在本機用 wrangler dev 直接手動觸發 scheduled 事件，把回饋迴圈縮到幾秒",
+        "能用 wrangler tail 即時看線上 Worker 的日誌與例外",
+        "能在 Dashboard 的 Workers 觀測頁面用欄位查詢定位某一次排程執行",
+        "能寫出帶 cron、scheduledTime、結果狀態的結構化日誌，讓事後查得回來",
+        "能替排程加上失敗告警，讓沒跑成這件事會主動找上你"
+      ],
+      "lesson": {
+        "title": "Debugging Cloudflare Workers with Logs",
+        "channel": "Raymond Camden",
+        "url": "https://www.youtube.com/watch?v=SFWdpL3--rM",
+        "duration": "5:33",
+        "why": "唯一一支專講 Worker 日誌實作的短片，從 console.log 到即時 tail 與 Dashboard 檢視一次走完，正好是這個單元要的最小可用觀測組合。"
+      },
+      "drills": [
+        {
+          "name": "官方觀測面板怎麼用",
+          "kind": "demo",
+          "target": "Workers 觀測、結構化日誌",
+          "dose": "在 wrangler.jsonc 打開 observability 並部署，去 Dashboard 用欄位查詢撈出自己剛印的那筆日誌",
+          "title": "Major Update in Observability for Cloudflare Workers",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=Y86vLbcZq28",
+          "duration": "4:00"
+        },
+        {
+          "name": "本機就把它跑起來看",
+          "kind": "demo",
+          "target": "wrangler、scheduled handler、Bindings",
+          "dose": "用 wrangler dev 開本機環境，直接在本機觸發一次 scheduled 並檢查 KV 有沒有被寫入",
+          "title": "How to use Local Explorer for local development",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=26NzILA4NIY",
+          "duration": "3:29"
+        },
+        {
+          "name": "手動觸發的對照組：workflow_dispatch",
+          "kind": "demo",
+          "target": "Workflow 觸發事件、schedule 排程、GitHub CLI",
+          "dose": "替你的排程 workflow 加上 workflow_dispatch，用 gh workflow run 手動觸發一次驗證",
+          "title": "Manually Trigger GitHub Actions Workflows Using workflow_dispatch - GitHub Actions Tutorial",
+          "channel": "goobar",
+          "url": "https://www.youtube.com/watch?v=nQRgTUwGBBA",
+          "duration": "6:59"
+        },
+        {
+          "name": "把日誌寫成事後查得到的樣子",
+          "kind": "deep",
+          "target": "結構化日誌、告警、Workers 觀測",
+          "dose": "把 scheduled handler 的所有 console.log 改成單行 JSON，至少含 cron、scheduledTime、status、duration_ms",
+          "title": "12 Logging BEST Practices in 12 minutes",
+          "channel": "Better Stack",
+          "url": "https://www.youtube.com/watch?v=I2mWnh66Bkg",
+          "duration": "12:00"
+        },
+        {
+          "name": "手動跑得動、排程跑不動",
+          "kind": "pitfall",
+          "target": "schedule 排程、時區與 UTC、告警",
+          "dose": "列出你的排程環境和手動執行環境有哪些差異（環境變數、金鑰、時區），逐項補齊",
+          "title": "Your Cron Job Works Manually But Fails in Linux? Here’s the Fix 🔥",
+          "channel": "LearnwithDevOpsEngineer",
+          "url": "https://www.youtube.com/watch?v=gNs-1WjlImU",
+          "duration": "6:17"
+        }
+      ]
+    }
+  ]
+}

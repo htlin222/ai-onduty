@@ -1,0 +1,363 @@
+{
+  "chapter": "CH3",
+  "title": "GitHub Actions 入門",
+  "units": [
+    {
+      "id": "ch3-u1",
+      "name": "第一個 workflow：從空白檔案到第一個綠燈",
+      "type": "capability",
+      "assessment": "在你自己的測試 repo 建立 .github/workflows/hello.yml，內容只要一個 job、一個 run 步驟 echo 一句話，commit 後 push 到預設分支。接著到 repo 的 Actions 分頁，應該看到一筆剛觸發的執行紀錄，狀態由黃色轉為綠色勾勾；點進去展開那個 step 的 log，要能逐字看到你 echo 的字串，以及上下的 Run/Post 區塊。如果 Actions 分頁完全空白，先確認三件事：資料夾路徑是不是 .github/workflows（前面有點、workflows 有 s）、副檔名是 .yml 或 .yaml、以及檔案真的被 push 上去而不是只 commit 在本機。若看到紅色叉叉，展開紅色的 step 讀最後幾行錯誤訊息，那通常就是唯一需要修的地方。",
+      "tight": [
+        "把 workflow 放錯路徑（例如 .github/workflow/ 少了 s，或直接放在 repo 根目錄），GitHub 完全不會理你，Actions 分頁一片空白也不會報錯",
+        "檔案名稱用了 .txt 或 .yaml.txt 這種被編輯器加尾巴的副檔名",
+        "在 fork 來的 repo 上測試，Actions 預設是關閉的，要先手動按下啟用",
+        "只在本機 commit 沒有 push，或 push 到了非 on: 指定的分支，於是永遠等不到那次執行"
+      ],
+      "weak": [
+        "能從零建立一個可執行的 workflow 檔並讓它跑出綠燈",
+        "看得懂 Actions 分頁的執行清單、job 卡片、step 展開 log 這三層介面",
+        "會從紅色 step 的 log 反推是哪一行 YAML 或哪一個指令出錯",
+        "知道 workflow 檔案本身就是版本控管的一部分，改它跟改程式碼是同一件事"
+      ],
+      "lesson": {
+        "title": "How to use GitHub Actions | GitHub for Beginners",
+        "channel": "GitHub",
+        "url": "https://www.youtube.com/watch?v=BQrohJ3PT7I",
+        "duration": "8:04",
+        "why": "GitHub 官方頻道四個月前的新片，八分鐘從介面走到第一個 workflow 跑起來，語法與 UI 都是現行版本，沒有版本飄移風險，當第一支影片最省事。"
+      },
+      "drills": [
+        {
+          "name": "Hello World workflow 逐行拆解",
+          "kind": "demo",
+          "target": "GitHub Actions、Workflow YAML、Job 與 Step",
+          "dose": "照著把 hello.yml 打一次（不要複製貼上），push 後截圖你的第一個綠燈",
+          "title": "Introduction To GitHub Actions: Part 5 - Hello World Workflow",
+          "channel": "Scott Westover",
+          "url": "https://www.youtube.com/watch?v=eCOv4AeC6Ic",
+          "duration": "7:28"
+        },
+        {
+          "name": "六分鐘看完一條最小可用的 CI 流水線",
+          "kind": "demo",
+          "target": "GitHub Actions、Workflow YAML、Marketplace Action",
+          "dose": "在你的測試 repo 加上 actions/checkout 與一個測試指令，讓 workflow 真的跑到你的程式碼",
+          "title": "CI/CD Tutorial using GitHub Actions - Automated Testing & Automated Deployments",
+          "channel": "Tom Shaw",
+          "url": "https://www.youtube.com/watch?v=YLtlz88zrLg",
+          "duration": "6:13"
+        },
+        {
+          "name": "第一個 workflow 的完整版走查",
+          "kind": "deep",
+          "target": "GitHub Actions、Workflow YAML、Runner、Job 與 Step",
+          "dose": "把影片中提到的每個 YAML 欄位在自己的檔案裡註解一遍，寫下你認為可以刪掉哪些",
+          "title": "Introduction to GitHub Actions - Part 1 - Your First GitHub Actions Workflow",
+          "channel": "Mickey Gousset",
+          "url": "https://www.youtube.com/watch?v=ljINpvCvHnQ",
+          "duration": "22:28"
+        },
+        {
+          "name": "紅燈時的第一組除錯動作",
+          "kind": "pitfall",
+          "target": "GitHub Actions、結構化日誌、Job 與 Step",
+          "dose": "故意在 workflow 裡打錯一個指令讓它失敗，然後只靠 log 找出錯誤行並修好",
+          "title": "3 Tips for Debugging GitHub Actions",
+          "channel": "bdougie",
+          "url": "https://www.youtube.com/watch?v=RIeLtfGdB3w",
+          "duration": "6:38"
+        }
+      ]
+    },
+    {
+      "id": "ch3-u2",
+      "name": "workflow / job / step / runner 的關係",
+      "type": "capability",
+      "assessment": "在同一個 workflow 檔裡寫兩個 job：job A 執行 echo 並用 run 建立一個檔案，job B 用 needs: A 依賴 A，也嘗試讀那個檔案。push 之後在 Actions 的視覺化圖看到 A 與 B 是串接的兩個方塊；同時你會發現 B 讀不到 A 建立的檔案而失敗，這正是預期結果，因為兩個 job 跑在不同的 runner 上、檔案系統彼此隔離。接著把 needs 拿掉再跑一次，兩個方塊會變成並排同時執行。最後在其中一個 job 加兩個 step，觀察 step 是循序執行、共用同一台 runner、任一 step 失敗後面的 step 預設會被跳過。做完這三次實驗，你就把四個名詞的邊界都摸過一遍了。",
+      "tight": [
+        "以為不同 job 之間可以直接共用檔案或工作目錄，實際上它們在不同 runner 上，要傳東西得用 artifacts 或 outputs",
+        "以為 job 會照 YAML 撰寫順序執行，其實預設是全部平行跑，順序要用 needs 明講",
+        "在 step 裡 cd 或 export 環境變數，然後期待下一個 step 還在，run 每次都是新的 shell",
+        "runs-on 隨手寫 ubuntu-latest 就不管了，等到需要特定工具或 Windows 才發現環境不對"
+      ],
+      "weak": [
+        "能用一句話說清楚 workflow、job、step、runner 各自負責什麼",
+        "會用 needs 排出 job 之間的先後與扇出扇入關係",
+        "知道什麼東西跨 job 會不見、什麼東西跨 step 會不見",
+        "看得懂 GitHub 託管 runner 與自架 runner 的差別，並判斷自己需要哪一種"
+      ],
+      "lesson": {
+        "title": "GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker",
+        "channel": "TechWorld with Nana",
+        "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
+        "duration": "32:31",
+        "why": "把 workflow/job/step/runner 的心智模型講得最清楚的一支，概念層面到今天仍完全成立。注意它是五年前的片，示範用的是 actions/checkout@v2 與舊版 Docker 登入寫法，現在請改用 actions/checkout@v4 以上，並用 docker/login-action 搭配 secrets。"
+      },
+      "drills": [
+        {
+          "name": "先建立整體地圖再談語法",
+          "kind": "deep",
+          "target": "GitHub Actions、Job 與 Step、Runner、Workflow 觸發事件",
+          "dose": "畫一張你自己的圖，把 event → workflow → job → step → runner 的關係標出來",
+          "title": "What is GitHub Actions?  - Everything you need to know to get started",
+          "channel": "KodeKloud",
+          "url": "https://www.youtube.com/watch?v=jtKrINOzQ3A",
+          "duration": "9:21"
+        },
+        {
+          "name": "十二分鐘把四個名詞用一次",
+          "kind": "demo",
+          "target": "GitHub Actions、Workflow YAML、Job 與 Step、Runner",
+          "dose": "把影片的範例改成兩個 job，一個跑 lint 一個跑 test，觀察它們平行執行",
+          "title": "Github Actions CI/CD - Everything you need to know to get started",
+          "channel": "DevOps Journey",
+          "url": "https://www.youtube.com/watch?v=mFFXuXjVgkU",
+          "duration": "12:21",
+          "note": "五年前的片，示範中的 actions/checkout 版本較舊，實作時請自行升到現行 v4 以上"
+        },
+        {
+          "name": "runner 到底是什麼機器",
+          "kind": "deep",
+          "target": "Runner、GitHub Actions、Workflow YAML",
+          "dose": "在你的 job 裡加一個 step 跑 uname -a 與 df -h，看看 GitHub 給你的機器長什麼樣",
+          "title": "GitHub Actions Runners: Understanding GitHub Hosted and Self hosted runners",
+          "channel": "TechTrapture",
+          "url": "https://www.youtube.com/watch?v=2wJU225zKOw",
+          "duration": "11:36"
+        },
+        {
+          "name": "job 順序不是你想的那樣",
+          "kind": "pitfall",
+          "target": "Job 與 Step、GitHub Actions、Workflow YAML",
+          "dose": "用 needs 把三個 job 排成 A →（B、C 平行）的形狀，並在 Actions 圖上確認",
+          "title": "How to set the order of your GitHub Action jobs",
+          "channel": "Kahan Data Solutions",
+          "url": "https://www.youtube.com/watch?v=JNqButrPjcE",
+          "duration": "5:37"
+        }
+      ]
+    },
+    {
+      "id": "ch3-u3",
+      "name": "YAML 語法與最常見的縮排與跳脫錯誤",
+      "type": "capability",
+      "assessment": "刻意寫一份「壞掉的」workflow：用 Tab 縮排一行、把 on: 底下的 push 少縮兩格、在 run 裡寫一個含冒號與引號的指令例如 run: echo \"time: 12:30\"、再加一段多行指令但忘了用 |。push 之後 GitHub 會在 Actions 分頁直接列出 workflow 檔的解析錯誤，紀錄下每一種錯誤各自跳出什麼訊息。接著在編輯器裝上 YAML 擴充套件並掛上 GitHub Actions 的 schema，你會發現同樣的錯誤在存檔前就被畫紅線。最後把四個錯誤逐一修好，直到 push 後能正常出現執行紀錄，並且你能對照出「訊息長怎樣 → 對應哪一種錯」。",
+      "tight": [
+        "用 Tab 縮排，YAML 規格完全不接受 Tab，錯誤訊息卻常常指向別的行讓人找錯地方",
+        "run 的指令裡有冒號加空白（如 echo \"a: b\"）而沒有加引號或用 | 區塊，被 YAML 當成新的 key",
+        "on 這個字在 YAML 1.1 會被某些解析器讀成布林值 true，遇到怪現象時要記得可以寫成 \"on\"",
+        "多行指令沒有用 | 而用了 >，> 會把換行折成空白，結果整串指令黏成一行"
+      ],
+      "weak": [
+        "看得懂 YAML 的對應、序列、純量三種結構，能對照出一份 workflow 的樹狀形狀",
+        "會用 | 與 > 正確表達多行 shell 指令，知道兩者差在哪",
+        "能從 GitHub 的解析錯誤訊息反推是縮排、跳脫還是型別問題",
+        "會在編輯器接上 schema 驗證，把大部分語法錯誤擋在 push 之前"
+      ],
+      "lesson": {
+        "title": "Yaml Tutorial | Learn YAML in 18 mins",
+        "channel": "TechWorld with Nana",
+        "url": "https://www.youtube.com/watch?v=1uFVr15xDGg",
+        "duration": "18:05",
+        "why": "十八分鐘把縮排、清單、多行字串、型別自動轉換這些會咬人的地方全部講完，是 YAML 教學裡結構最完整、示範最具體的一支。"
+      },
+      "drills": [
+        {
+          "name": "把 YAML 規則直接套回 workflow",
+          "kind": "demo",
+          "target": "Workflow YAML、GitHub Actions、Job 與 Step",
+          "dose": "拿你 u1 寫的 hello.yml，逐行標出哪一層是 map、哪一層是 list",
+          "title": "Understanding YAML for GitHub Actions and Running tests",
+          "channel": "DevTips Daily",
+          "url": "https://www.youtube.com/watch?v=yiq5SA2aTys",
+          "duration": "4:00"
+        },
+        {
+          "name": "十分鐘版的 YAML 結構複習",
+          "kind": "deep",
+          "target": "Workflow YAML",
+          "dose": "把同一份設定分別用 YAML 與 JSON 各寫一次，感受縮排承擔了多少資訊",
+          "title": "YAML Tutorial | Learn YAML in 10 Minutes",
+          "channel": "Kahan Data Solutions",
+          "url": "https://www.youtube.com/watch?v=BEki_rsWu4E",
+          "duration": "10:08"
+        },
+        {
+          "name": "存檔前就把語法錯誤擋下來",
+          "kind": "pitfall",
+          "target": "Workflow YAML、GitHub Actions",
+          "dose": "在 VS Code 裝好 YAML 擴充並掛上 workflow schema，故意打錯一個欄位名看它是否畫紅線",
+          "title": "Lint & Validate Github Actions Workflow in VSCode",
+          "channel": "Maxim Orlov",
+          "url": "https://www.youtube.com/watch?v=Qf0QlI6cjYk",
+          "duration": "1:09"
+        },
+        {
+          "name": "不用 push 就能試 workflow",
+          "kind": "demo",
+          "target": "GitHub Actions、Workflow YAML、Runner",
+          "dose": "用 act 在本機跑一次你的 workflow，比較跟 GitHub 上的 log 差在哪",
+          "title": "Run GitHub Actions locally - act LIVE DEMO",
+          "channel": "Dev Leonardo",
+          "url": "https://www.youtube.com/watch?v=Ugonll0e2Os",
+          "duration": "8:45"
+        }
+      ]
+    },
+    {
+      "id": "ch3-u4",
+      "name": "觸發事件：push、pull_request、workflow_dispatch",
+      "type": "capability",
+      "assessment": "在同一個 repo 建一份 workflow，on 底下同時列出 push（限定 branches: [main] 與 paths: ['src/**']）、pull_request、以及 workflow_dispatch 並帶一個 inputs 參數。然後做四次驗證：改 README 後 push 到 main（不該觸發，因為 paths 不符）、改 src 底下檔案後 push（該觸發）、開一個 PR（該以 pull_request 事件觸發，且 Actions 清單會標出是哪個 PR）、最後到 Actions 分頁按 Run workflow 手動填入參數執行。四次的結果都能對上你的預期，而且你能在每次執行的標題列看出是哪個事件觸發的，這個單元就算過了。",
+      "tight": [
+        "workflow_dispatch 的按鈕只會在「預設分支上已經存在這個 workflow 檔」時出現，在功能分支上加了卻找不到按鈕是最常見的困惑",
+        "同時寫 push 與 pull_request 而沒有加分支或 paths 過濾，一個 PR 會被跑兩次，白燒兩份額度",
+        "pull_request 事件在來自 fork 的 PR 上拿不到 secrets，也只有唯讀權限，這是安全設計不是壞掉",
+        "paths 與 branches 過濾寫在錯的層級（縮排放到 jobs 底下），過濾等於沒生效"
+      ],
+      "weak": [
+        "能為同一份 workflow 配置多個觸發來源並各自加上過濾條件",
+        "會用 workflow_dispatch 加 inputs 做出可手動執行、可帶參數的維運按鈕",
+        "知道 PR 觸發與 push 觸發拿到的 commit、權限、secrets 各有什麼差別",
+        "能判斷一個自動化該綁在事件上，還是該綁在排程上（為 CH4、CH5 的 cron 鋪路）"
+      ],
+      "lesson": {
+        "title": "Part 3 - Workflow Triggers | Different Types of Triggers in Github Actions | Scheduling Workflow |",
+        "channel": "Testing Mini Bytes",
+        "url": "https://www.youtube.com/watch?v=3tC42nIui6A",
+        "duration": "15:00",
+        "why": "少數把 push、pull_request、workflow_dispatch、schedule 四種觸發放在同一支影片裡逐一實作比較的教學，正好對上本單元要建立的心智模型。"
+      },
+      "drills": [
+        {
+          "name": "把 workflow 變成一顆手動按鈕",
+          "kind": "demo",
+          "target": "Workflow 觸發事件、GitHub Actions、Workflow YAML",
+          "dose": "加上 workflow_dispatch 後推到預設分支，再回 Actions 分頁按下 Run workflow",
+          "title": "Manually Trigger GitHub Actions Workflows Using workflow_dispatch - GitHub Actions Tutorial",
+          "channel": "goobar",
+          "url": "https://www.youtube.com/watch?v=nQRgTUwGBBA",
+          "duration": "6:59"
+        },
+        {
+          "name": "讓 PR 自動被檢查",
+          "kind": "deep",
+          "target": "Workflow 觸發事件、Pull Request、GitHub Actions",
+          "dose": "開一個 PR，確認 workflow 自動跑起來並把結果貼回 PR 的 Checks 區塊",
+          "title": "Introduction to GitHub Actions - Part 5 - Run A Workflow Against A Pull Request",
+          "channel": "Mickey Gousset",
+          "url": "https://www.youtube.com/watch?v=ClLKbB_59Ec",
+          "duration": "25:25"
+        },
+        {
+          "name": "過濾條件：別讓每次 push 都燒額度",
+          "kind": "pitfall",
+          "target": "Workflow 觸發事件、Workflow YAML、GitHub Actions",
+          "dose": "為你的 workflow 加上 branches 與 paths 過濾，然後用一次「不該觸發」的 push 驗證它真的沒跑",
+          "title": "Filtering GitHub Actions Workflow | Workflow syntax for GitHub Actions-filters with multiple events",
+          "channel": "DevOps Hint",
+          "url": "https://www.youtube.com/watch?v=yQM1ueUat3g",
+          "duration": "13:07"
+        },
+        {
+          "name": "把檢查變成合併的門檻",
+          "kind": "pitfall",
+          "target": "Pull Request、GitHub Actions、GITHUB_TOKEN 權限",
+          "dose": "在 repo 設定裡把你的 workflow 設為 required check，再試著合併一個會失敗的 PR",
+          "title": "setting up required github PR checks (beginner - intermediate) anthony explains #315",
+          "channel": "anthonywritescode",
+          "url": "https://www.youtube.com/watch?v=LGY1jPUso5I",
+          "duration": "6:09"
+        },
+        {
+          "name": "從外部系統打進來的觸發",
+          "kind": "deep",
+          "target": "Workflow 觸發事件、GitHub Actions、GitHub CLI",
+          "dose": "用 gh api 或 curl 送一次 repository_dispatch，讓 repo 外的事件也能啟動 workflow",
+          "title": "GitHub Actions - Trigger on a Custom Event",
+          "channel": "Mickey Gousset",
+          "url": "https://www.youtube.com/watch?v=TmuqKFdh6kw",
+          "duration": "11:53"
+        }
+      ]
+    },
+    {
+      "id": "ch3-u5",
+      "name": "用現成的 Marketplace Action，以及什麼時候不該用",
+      "type": "capability",
+      "assessment": "把你的 workflow 改成同時包含三種寫法：一個官方 action（actions/checkout@v4）、一個第三方 action，以及一段等價的純 run 指令。接著做兩件事：第一，把第三方 action 的版本從標籤 @v1 改成完整的 commit SHA 並在旁邊註解版本號，push 後確認仍然跑得過；第二，在 workflow 頂層加上 permissions: contents: read，重跑後展開 log 開頭的 GITHUB_TOKEN Permissions 區塊，確認權限真的被縮小了。最後寫下三行判斷：這個 action 幫你省了幾行 shell、它拿得到哪些權限、如果它明天被投毒你會損失什麼。答得出來就代表你不只會用，也知道什麼時候不該用。",
+      "tight": [
+        "用 @v1、@main 這種浮動標籤引用第三方 action，標籤可以被作者重指，等於把 CI 的執行內容交給別人隨時改（tj-actions 事件就是這樣爆的）",
+        "為了省三行 shell 而引入一個第三方 action，卻讓它讀到整包 GITHUB_TOKEN 與所有 secrets",
+        "沒設 permissions，GITHUB_TOKEN 預設權限可能過寬，任何一個 step 被攻陷就能改你的 repo",
+        "誤以為 Marketplace 上的 action 有經過 GitHub 審核，實際上 verified 標記只代表發布者身分，不代表程式碼安全"
+      ],
+      "weak": [
+        "會從 Marketplace 找到 action、讀懂它的 inputs/outputs 並正確接進自己的 workflow",
+        "能用 commit SHA 釘住第三方 action 版本，並用 permissions 把權限縮到最小",
+        "判斷得出什麼情況該用現成 action、什麼情況直接寫 run 更短更安全",
+        "知道要重複使用自己的邏輯時，可以寫 composite action 或自訂 action 而不是複製貼上"
+      ],
+      "lesson": {
+        "title": "Introduction to GitHub Actions - Part 4 - The GitHub Marketplace",
+        "channel": "Mickey Gousset",
+        "url": "https://www.youtube.com/watch?v=JYOGmLzMbpM",
+        "duration": "20:16",
+        "why": "一年前的片，完整示範怎麼在 Marketplace 挑 action、讀它的文件與參數、接進自己的 workflow，是本單元最貼題的實作教學。"
+      },
+      "drills": [
+        {
+          "name": "Marketplace 的挑選與接線流程",
+          "kind": "demo",
+          "target": "Marketplace Action、GitHub Actions、Workflow YAML",
+          "dose": "找一個你真的用得到的 action（例如 setup 類），接進 workflow 並跑出綠燈",
+          "title": "Introduction To GitHub Actions: Part 6 - GitHub Marketplace",
+          "channel": "Scott Westover",
+          "url": "https://www.youtube.com/watch?v=_Jenrwr86kI",
+          "duration": "11:04"
+        },
+        {
+          "name": "看過一次別人的 action 長什麼樣",
+          "kind": "deep",
+          "target": "Marketplace Action、GitHub Actions、Workflow YAML",
+          "dose": "寫一個最小的 composite action 放在 .github/actions/ 底下，並在自己的 workflow 用 ./ 相對路徑引用它",
+          "title": "Create Your First Custom GitHub Action",
+          "channel": "Mickey Gousset",
+          "url": "https://www.youtube.com/watch?v=zQdEsIBbVjE",
+          "duration": "20:29"
+        },
+        {
+          "name": "當 Marketplace 上的 action 是惡意的",
+          "kind": "pitfall",
+          "target": "Marketplace Action、GitHub Secrets、Prompt Injection",
+          "dose": "把你 workflow 裡所有第三方 action 的版本標籤改成完整 commit SHA",
+          "title": "This Github Action was Malware?",
+          "channel": "Eric Parker",
+          "url": "https://www.youtube.com/watch?v=v9Ob01zXZns",
+          "duration": "9:27"
+        },
+        {
+          "name": "官方版的 workflow 安全清單",
+          "kind": "pitfall",
+          "target": "GitHub Actions、GITHUB_TOKEN 權限、GitHub Secrets",
+          "dose": "對照影片列出的項目，逐條檢查自己的 workflow 有沒有踩到",
+          "title": "Keeping your GitHub Actions and workflows secure - GitHub Checkout",
+          "channel": "GitHub",
+          "url": "https://www.youtube.com/watch?v=Jn0kfAuJI2o",
+          "duration": "3:49"
+        },
+        {
+          "name": "把 GITHUB_TOKEN 的權限收乾淨",
+          "kind": "deep",
+          "target": "GITHUB_TOKEN 權限、GitHub Actions、Workflow YAML",
+          "dose": "在 workflow 頂層加上 permissions: contents: read，重跑後在 log 開頭確認權限清單真的變窄",
+          "title": "GitHub Actions: GITHUB_TOKEN Explained | How it works, Change Permissions, Customizations",
+          "channel": "CoderDave",
+          "url": "https://www.youtube.com/watch?v=jEK07KPEjnY",
+          "duration": "6:09",
+          "note": "五年前的片，permissions 語法至今未變；但影片中若出現 set-output 這類舊寫法，現在應改用寫入 $GITHUB_OUTPUT"
+        }
+      ]
+    }
+  ]
+}

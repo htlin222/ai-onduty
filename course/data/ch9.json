@@ -1,0 +1,277 @@
+{
+  "chapter": "CH9",
+  "title": "有狀態的排程",
+  "units": [
+    {
+      "id": "ch9-u1",
+      "name": "Workers KV：最簡單的跨次執行記憶",
+      "type": "capability",
+      "assessment": "用 wrangler kv namespace create 建一個 namespace，在 wrangler.jsonc 加上 binding，寫一個 scheduled handler 每分鐘把 new Date().toISOString() 寫進 key「last_run」，同時讀出上一次的值印進 log。用 wrangler dev --test-scheduled 觸發三次，確認 log 依序印出前一次的時間戳，代表狀態確實跨執行保留。接著改用 wrangler kv key get 從 CLI 讀同一個 key，看到的值要和 Worker 內讀到的一致；再從 Dashboard 手動改值，觀察 Worker 可能要數十秒才讀到新值——這個延遲就是最終一致性，你必須親眼看過一次。",
+      "tight": [
+        "以為 KV 寫完立刻就能讀到，實際上跨區同步可能要數十秒（最終一致性）",
+        "把 KV 當計數器用，兩次併發執行同時 read-modify-write 會互相覆蓋",
+        "忘記 KV 的 value 只能是字串／ArrayBuffer，物件沒 JSON.stringify 就存進去變成 [object Object]",
+        "免費額度是每天 1000 次寫入、同一個 key 每秒最多寫一次，排程跑太密就被限流"
+      ],
+      "weak": [
+        "能建立 KV namespace、綁定到 Worker，並在 scheduled handler 裡讀寫狀態",
+        "能用 expirationTtl 讓快取自己過期，不必寫清理邏輯",
+        "能判斷一份資料該放 KV 還是該換 D1 或 Durable Objects",
+        "能用 wrangler kv key list/get/put 從 CLI 檢查線上實際存了什麼"
+      ],
+      "lesson": {
+        "title": "When to use Eventually-Consistent caching: Cloudflare KV",
+        "channel": "backpine labs",
+        "url": "https://www.youtube.com/watch?v=LUxkljTazgE",
+        "duration": "11:37",
+        "why": "KV 的門檻不在 API 而在「什麼時候該用它」，這支把最終一致性講清楚並示範實際綁定與讀寫，正好對應本單元要建立的判斷力。"
+      },
+      "drills": [
+        {
+          "name": "KV 讀寫實作打底",
+          "kind": "demo",
+          "target": "Workers KV、Bindings、wrangler",
+          "dose": "跟著建一個 namespace，在 Worker 裡完成一組 put/get/delete",
+          "title": "⛅ Key-Value Storage With Cloudflare Workers KV #serverless (lesson 4)",
+          "channel": "Joel Codes",
+          "url": "https://www.youtube.com/watch?v=5dkzFrJ044o",
+          "duration": "13:13"
+        },
+        {
+          "name": "用 KV 取代資料庫查詢",
+          "kind": "demo",
+          "target": "Workers KV、Bindings、Workers 免費額度",
+          "dose": "把你排程裡最常重複讀的一份資料改成先查 KV 快取，設好 expirationTtl",
+          "title": "Cut Your Database Costs with Cloudflare KV",
+          "channel": "Dwain Browne",
+          "url": "https://www.youtube.com/watch?v=8b1VS-5ZZ3M",
+          "duration": "24:11"
+        },
+        {
+          "name": "KV 與 Durable Objects 的分界",
+          "kind": "deep",
+          "target": "Workers KV、Durable Objects",
+          "dose": "列出你手上三份狀態，各自標註該放 KV 還是 Durable Objects，並寫下理由",
+          "title": "Cloudflare KV vs Durable Objects (Jon Kuperman)",
+          "channel": "Changelog",
+          "url": "https://www.youtube.com/watch?v=Frqy7jqnjZs",
+          "duration": "1:51"
+        },
+        {
+          "name": "動手前先知道的限制",
+          "kind": "pitfall",
+          "target": "Workers KV、Workers 免費額度、Cloudflare Workers",
+          "dose": "查一次 KV 的每日寫入上限與單 key 寫入頻率，估算你的排程頻率會不會撞到",
+          "title": "5 Things to Know BEFORE Using Cloudflare!",
+          "channel": "Craylor",
+          "url": "https://www.youtube.com/watch?v=IXpvUD5SDzA",
+          "duration": "6:31"
+        }
+      ]
+    },
+    {
+      "id": "ch9-u2",
+      "name": "D1：需要查詢的時候就該用 SQL",
+      "type": "capability",
+      "assessment": "用 wrangler d1 create 開一個資料庫，寫一份 migration 建 runs 表（id、started_at、status、error）。把排程 Worker 改成每次執行先 INSERT 一筆 running，結束時 UPDATE 成 ok 或 failed。連跑三次後用 wrangler d1 execute --remote 下 SELECT status, COUNT(*) FROM runs GROUP BY status，確認筆數與你觸發的次數相符。再故意讓一次執行丟出例外，查詢 WHERE status='failed' 應該剛好多一筆，且 error 欄位有訊息。最後比較 --local 與 --remote 的查詢結果差異，確認自己知道剛才動到的是哪一份資料。",
+      "tight": [
+        "忘記 --remote，改了半天其實只動到本機的 .wrangler/state 沙盒資料庫",
+        "用字串拼接組 SQL 而不是 prepare().bind()，直接開了 SQL injection",
+        "沒有走 migrations 目錄、直接手動 execute 改 schema，之後部署到新環境就重現不出來",
+        "在單次排程裡逐筆 await 幾百次查詢，撞上 Worker 的 CPU time 上限"
+      ],
+      "weak": [
+        "能建立 D1 資料庫、寫 migration、綁定到 Worker 並在排程中讀寫",
+        "能用 prepare().bind() 寫出安全的參數化查詢",
+        "能用 batch() 把多筆寫入合併成一次往返，降低延遲",
+        "能靠 SQL 查詢回答「上週失敗幾次」這類 KV 做不到的問題"
+      ],
+      "lesson": {
+        "title": "Build a Comments API with Cloudflare D1, Cloudflare's Native Serverless Database",
+        "channel": "Cloudflare Developers",
+        "url": "https://www.youtube.com/watch?v=egBdW6vBIhM",
+        "duration": "12:17",
+        "why": "官方頻道從 wrangler d1 create 一路做到查詢與部署，長度剛好、步驟完整，是最短路徑把 D1 真正跑起來。"
+      },
+      "drills": [
+        {
+          "name": "D1 全貌盤點",
+          "kind": "deep",
+          "target": "D1、wrangler、Bindings",
+          "dose": "照著跑一次本機開發與 migration 流程，確認 --local 與 --remote 的差別",
+          "title": "Сloudflare D1 - everything you need to know (API, local development, testing, migrations)",
+          "channel": "Andrey Fadeev",
+          "url": "https://www.youtube.com/watch?v=oZLxF5NgvPc",
+          "duration": "24:02"
+        },
+        {
+          "name": "schema 別用手改",
+          "kind": "pitfall",
+          "target": "D1、wrangler、Git 基礎",
+          "dose": "把你手動建的表改寫成一份可重跑的 migration，並提交進版控",
+          "title": "Streamlining Schema Management with Drizzle ORM & Cloudflare D1",
+          "channel": "backpine labs",
+          "url": "https://www.youtube.com/watch?v=u-fyInlnt20",
+          "duration": "9:15"
+        },
+        {
+          "name": "中文版 Workers + D1 實作",
+          "kind": "demo",
+          "target": "D1、Cloudflare Workers、Bindings",
+          "dose": "跟著做一次完整的 Workers 讀寫 D1，卡住的地方對照官方文件補齊",
+          "title": "真的不用服务器！用Cloudflare Workers+D1轻松搭建网站！",
+          "channel": "工程師Tim",
+          "url": "https://www.youtube.com/watch?v=OZC6h3_k2AY",
+          "duration": "16:14"
+        },
+        {
+          "name": "邊緣 SQL 的底層原理",
+          "kind": "deep",
+          "target": "D1、Cloudflare Workers、Workers 觀測",
+          "dose": "寫下 D1 為什麼不適合大量小查詢，並回頭檢查自己的排程有沒有踩到",
+          "title": "SQL inside Cloudflare - Deep dive into tech",
+          "channel": "Mehul Mohan",
+          "url": "https://www.youtube.com/watch?v=d-5idxaDD4Q",
+          "duration": "31:22"
+        }
+      ]
+    },
+    {
+      "id": "ch9-u3",
+      "name": "Durable Objects 與 Alarms：精確到單一實例的排程",
+      "type": "capability",
+      "assessment": "宣告一個 Durable Object class，在 wrangler.jsonc 加 migration 與 binding。用 idFromName('job-a') 取得固定實例，在裡面用 ctx.storage 存一個 counter，並在 fetch 每次進來時 +1。用 curl 打三次，確認回傳 1、2、3——這證明同一個 name 永遠落在同一個實例上。接著呼叫 ctx.storage.setAlarm(Date.now() + 10000)，實作 alarm() 把 counter 寫進 log 並再排下一次。部署後看 wrangler tail，確認 alarm 每 10 秒自己觸發一次；再用 idFromName('job-b') 打一次，counter 從 1 重新開始，代表兩個實例的狀態彼此隔離。",
+      "tight": [
+        "忘了在 wrangler 設定裡加 migrations 的 new_sqlite_classes，部署直接失敗",
+        "用 newUniqueId() 而不是 idFromName()，每次排程都拿到全新實例，狀態當然不見",
+        "在 alarm() 裡忘記排下一次 setAlarm，排程只跑一次就停了",
+        "alarm() 丟出例外會被自動重試，沒做冪等處理就會重複送出同一封通知",
+        "把高流量的全域計數塞進單一 DO，變成整個系統的序列化瓶頸"
+      ],
+      "weak": [
+        "能建立 Durable Object、用 idFromName 取得穩定實例並讀寫 ctx.storage",
+        "能用 DO Alarms 做出秒級精度、可自我續期的排程，補足 Cron Triggers 的分鐘級限制",
+        "能為每個租戶／每個任務開一個獨立實例，讓狀態天然隔離",
+        "能判斷什麼工作該交給 Cron Trigger、什麼該交給 DO Alarm"
+      ],
+      "lesson": {
+        "title": "Durable Objects Finally Make Sense",
+        "channel": "Cloudflare Developers",
+        "url": "https://www.youtube.com/watch?v=k4UXEfZf3sc",
+        "duration": "9:28",
+        "why": "官方近期出品，直接針對「Durable Objects 到底在解什麼問題」把單一實例＋內建儲存的心智模型講透，是進入 Alarms 前最必要的一塊拼圖。"
+      },
+      "drills": [
+        {
+          "name": "Durable Object 是什麼",
+          "kind": "deep",
+          "target": "Durable Objects、Cloudflare Workers、Bindings",
+          "dose": "畫一張圖標出 Worker、DO 實例、storage 三者的關係與各自的生命週期",
+          "title": "What are Durable Objects? | Build a Video Call App Part 2",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=27GX2tvQ1Ds",
+          "duration": "6:55"
+        },
+        {
+          "name": "從零建一個有狀態實例",
+          "kind": "demo",
+          "target": "Durable Objects、wrangler、Bindings",
+          "dose": "跟著寫出第一個 DO class，並用 idFromName 驗證同名實例狀態會累積",
+          "title": "This fundamentally changed the way I build full-stack applications - Durable Objects",
+          "channel": "backpine labs",
+          "url": "https://www.youtube.com/watch?v=qF2PuYnBahw",
+          "duration": "12:33"
+        },
+        {
+          "name": "實戰：即時應用的狀態切分",
+          "kind": "demo",
+          "target": "Durable Objects、Cloudflare Workers、waitUntil",
+          "dose": "把你的排程改成「一個任務一個 DO 實例」，寫下這樣切的理由",
+          "title": "Building Real-Time Applications with Cloudflare Durable Objects",
+          "channel": "James Eastham",
+          "url": "https://www.youtube.com/watch?v=zDo3qbikeLo",
+          "duration": "16:08"
+        },
+        {
+          "name": "DO Alarms 自我續期排程",
+          "kind": "pitfall",
+          "target": "DO Alarms、Durable Objects、冪等性",
+          "dose": "在 alarm() 結尾一定要再 setAlarm 一次，並讓副作用可重入（先查再寫）",
+          "title": null,
+          "channel": null,
+          "url": null,
+          "duration": null,
+          "note": "查過 durable object alarms、durable objects alarms、cloudflare durable objects alarm api scheduling、durable object alarm setAlarm cloudflare、cloudflare workers scheduled tasks durable objects alarm 等 5 組關鍵字（含放寬到 min-views 50 / min-sec 45）。YouTube 上沒有任何專講 DO Alarms API 的合格影片：多數結果是實體警報器、防盜器等同名雜訊。唯一真正對題的是 Josh Nussbaum 的『How to use Alarms with PartyServer』（nqcTFozPB0g，11:17，已 --check 通過）但只有 106 次觀看，低於本章放寬後的 300 觀看門檻，且透過 PartyServer 包裝而非原生 Alarms API，故不採用。此格請直接讀 Cloudflare 官方 Durable Objects Alarms 文件搭配上面三支 DO 影片自行實作。"
+        }
+      ]
+    },
+    {
+      "id": "ch9-u4",
+      "name": "Queues：把長工作拆開，處理重試與死信",
+      "type": "capability",
+      "assessment": "用 wrangler queues create 建一個 queue 和一個 dlq，在 wrangler.jsonc 設 producer binding 與 consumer（max_retries 設 2、dead_letter_queue 指向 dlq）。把排程 Worker 改成只負責把 N 個待辦項目 send() 進 queue，另寫一個 consumer 處理單筆。刻意讓某個特定 id 的訊息永遠 throw，部署後看 wrangler tail：那筆訊息應該出現 3 次（首次＋2 次重試），之後不再出現在主 queue。再綁一個 consumer 到 dlq 印出內容，確認那筆訊息真的落到死信佇列，其他訊息則全部成功——你就看見了「壞訊息不會卡住整條線」。",
+      "tight": [
+        "在 batch handler 裡整批 throw，導致已成功的訊息也一起被重送；應該逐筆 msg.ack() / msg.retry()",
+        "沒設 dead_letter_queue，毒訊息重試耗盡後直接消失，你完全不知道掉了什麼",
+        "consumer 沒做冪等，重試時把同一封信寄了三次",
+        "把 max_batch_timeout 設太長，以為 queue 壞了其實只是還在等湊滿一批",
+        "在 producer 裡 send() 沒 await 也沒放進 waitUntil，Worker 回應後訊息就沒送出去"
+      ],
+      "weak": [
+        "能建立 queue、設定 producer 與 consumer binding，把長工作從排程主流程拆出去",
+        "能設定 max_retries、max_batch_size 與死信佇列，讓失敗有明確去處",
+        "能用逐筆 ack/retry 控制重試粒度，不讓一顆壞訊息拖垮整批",
+        "能把 consumer 寫成冪等的，使重試不會造成重複副作用"
+      ],
+      "lesson": {
+        "title": "Build Cloudflare Queues - scaling out your app & deploying large batch processes",
+        "channel": "webdecoded",
+        "url": "https://www.youtube.com/watch?v=h7sXGgQDBHA",
+        "duration": "26:57",
+        "why": "從 producer、consumer 到批次與重試設定一路實際打完，是少數把 Cloudflare Queues 完整跑一遍而不是只做概念介紹的影片。"
+      },
+      "drills": [
+        {
+          "name": "官方版 Queues 起手式",
+          "kind": "demo",
+          "target": "Queues、Cloudflare Workers、Bindings",
+          "dose": "照著建一個 queue，把排程裡最慢的那段改成丟訊息",
+          "title": "How to Build Event-Driven Applications: Cloudflare Queues",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=HXOpxNaKUzw",
+          "duration": "5:19"
+        },
+        {
+          "name": "用佇列吸收慢又貴的呼叫",
+          "kind": "demo",
+          "target": "Queues、Rate Limit、重試與退避",
+          "dose": "把會撞 rate limit 的外部 API 呼叫搬進 consumer，設好批次大小",
+          "title": "Stop Wasting Money on AI APIs: Use Cloudflare Queues",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=ZDv4iYaLbpI",
+          "duration": "5:09"
+        },
+        {
+          "name": "為什麼排程一定要配佇列",
+          "kind": "deep",
+          "target": "Queues、Cloudflare Workers、waitUntil",
+          "dose": "寫下你的排程裡哪些步驟必須同步、哪些可以非同步，畫出切點",
+          "title": "I think most full-stack services overlook Message Queues",
+          "channel": "backpine labs",
+          "url": "https://www.youtube.com/watch?v=JzjUgBxw5UQ",
+          "duration": "9:46"
+        },
+        {
+          "name": "重試、毒訊息與死信",
+          "kind": "pitfall",
+          "target": "Queues、重試與退避、冪等性、告警",
+          "dose": "設好 max_retries 與 dead_letter_queue，再對 dlq 加一條告警",
+          "title": "Handling Failures in Message Driven Architecture",
+          "channel": "CodeOpinion",
+          "url": "https://www.youtube.com/watch?v=SesEYHGhlLQ",
+          "duration": "9:48"
+        }
+      ]
+    }
+  ]
+}

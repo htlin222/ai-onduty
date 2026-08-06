@@ -1,0 +1,254 @@
+{
+  "chapter": "CH12",
+  "title": "生產化：安全、成本與觀測",
+  "units": [
+    {
+      "id": "ch12-u1",
+      "name": "金鑰外洩與掃描：最貴的一次意外",
+      "type": "capability",
+      "assessment": "拿一個私人測試 repo，故意在某支檔案裡寫一個假的 AKIA 開頭字串並 commit、push。觀察三件事：GitHub push protection 有沒有直接擋下這次 push、你在本機跑 gitleaks detect 會不會在 commit 之前就報出這一行、以及你能不能在五分鐘內把它從 git history 徹底移除並完成一次金鑰輪替。三件都做得到，才算通過。接著把 workflow 裡所有長期金鑰列成清單，逐一標記「可換成 OIDC 短期憑證」或「必須留在 GitHub Secrets」，這份清單就是你的檢核結果。",
+      "tight": [
+        "把金鑰寫進 .env 卻忘了 .gitignore，或直接硬編在腳本裡",
+        "以為刪掉那一行 commit 就沒事，忘了 git history 與 fork 仍然留著",
+        "外洩後只做移除、不做輪替，等於什麼都沒做",
+        "所有環境共用同一把長期金鑰，出事時無法縮小爆炸範圍"
+      ],
+      "weak": [
+        "在 push 之前用本機掃描與 push protection 攔下金鑰",
+        "區分 Repository Secrets 與 Environment Secrets，按環境切分權限",
+        "用 OIDC 短期憑證取代長期雲端金鑰",
+        "寫得出一份「發現外洩後 30 分鐘內要做什麼」的處置流程"
+      ],
+      "lesson": {
+        "title": "So, you've committed a secret, what next?",
+        "channel": "Dreams of Code",
+        "url": "https://www.youtube.com/watch?v=G6Qbnitlwjk",
+        "duration": "13:12",
+        "why": "從「已經 commit 出去了」這個真實起點講起，把移除、輪替、預防三段依序做完，正好是這一章要的事故視角而非工具介紹。"
+      },
+      "drills": [
+        {
+          "name": "本機金鑰掃描：commit 前的最後一道閘",
+          "kind": "demo",
+          "target": "Git 基礎、GitHub Secrets",
+          "dose": "在自己現有的一個 repo 跑一次 gitleaks detect，把掃出來的每一筆判定為誤報或真外洩",
+          "title": "Scan for secrets and passwords with GitLeaks",
+          "channel": "geralexgr",
+          "url": "https://www.youtube.com/watch?v=hux-W8PAxYE",
+          "duration": "2:13"
+        },
+        {
+          "name": "外洩實驗：金鑰上網後多久被撿走",
+          "kind": "pitfall",
+          "target": "Anthropic API 金鑰、Token 成本",
+          "dose": "看完後估算：若你的 API 金鑰今天外洩，帳單在你發現前會長到多少",
+          "title": "What happens after leaking an API key on GitHub? Experiment leaking AWS API key into GitHub",
+          "channel": "GitGuardian",
+          "url": "https://www.youtube.com/watch?v=iyw-qZF_vF8",
+          "duration": "8:15"
+        },
+        {
+          "name": "Secrets 與 Environments 的權限切分",
+          "kind": "demo",
+          "target": "GitHub Secrets、GitHub Environments、GITHUB_TOKEN 權限",
+          "dose": "把 production 用的金鑰從 repo secret 搬到 Environment secret，並加上人工核准",
+          "title": "Manage Secrets in GitHub | GitHub Repository Secrets vs Environment Secrets",
+          "channel": "CoderDave",
+          "url": "https://www.youtube.com/watch?v=tXv_npAP90k",
+          "duration": "4:41"
+        },
+        {
+          "name": "用 OIDC 短期憑證換掉長期金鑰",
+          "kind": "deep",
+          "target": "OIDC 短期憑證、GitHub Actions、Workflow YAML",
+          "dose": "挑一個會部署到雲端的 workflow，把長期存取金鑰改成 OIDC 信任關係",
+          "title": "Securely deploy to AWS with GitHub Actions and OIDC",
+          "channel": "GitHub",
+          "url": "https://www.youtube.com/watch?v=Io5UFJlEJKc",
+          "duration": "17:14"
+        }
+      ]
+    },
+    {
+      "id": "ch12-u2",
+      "name": "重試、指數退避與 Rate Limit",
+      "type": "capability",
+      "assessment": "把你的排程腳本裡呼叫外部 API 的那一段，改成帶指數退避與 jitter 的重試，並限制最多重試次數。驗證方法：本機把 endpoint 換成一個會固定回 429 或 500 的假伺服器，跑一次，看 log 中兩次重試之間的秒數是不是遞增而且彼此不同、總嘗試次數有沒有停在上限、以及最終有沒有留下一筆明確的失敗紀錄而不是無聲吞掉。再刻意讓同一個排程重複觸發兩次，確認下游資料沒有被寫入兩份，這就是冪等性有沒有做到的檢查。",
+      "tight": [
+        "無上限重試，把暫時性故障放大成自己打自己的重試風暴",
+        "固定間隔重試不加 jitter，所有實例在同一秒同時再打一次",
+        "把 4xx 當成可重試錯誤，明明是參數錯還一直重打",
+        "重試成功了，但下游被寫了兩次，因為根本沒有冪等鍵"
+      ],
+      "weak": [
+        "分辨哪些錯誤該重試、哪些該直接失敗",
+        "實作指數退避加隨機抖動，並設定重試上限與總逾時",
+        "讀懂 Rate Limit 標頭並據此排隊，而不是硬撞",
+        "用冪等鍵讓同一個排程重跑兩次也不會產生重複結果"
+      ],
+      "lesson": {
+        "title": "Retry Pattern: The Secret to Resilient Python Code",
+        "channel": "ArjanCodes",
+        "url": "https://www.youtube.com/watch?v=43vH_lnM7x0",
+        "duration": "24:02",
+        "why": "從最天真的 try/except 一路重構到帶退避與上限的重試裝飾器，是少數把「該重試什麼」講清楚而不只是貼公式的實作影片。"
+      },
+      "drills": [
+        {
+          "name": "Rate Limit 的兩種演算法",
+          "kind": "deep",
+          "target": "Rate Limit、重試與退避",
+          "dose": "查出你在用的那個 API 是哪種限流，換算成你的排程每分鐘最多能打幾次",
+          "title": "Rate Limiter System Design: Token Bucket, Leaky Bucket, Scaling",
+          "channel": "ByteByteGo",
+          "url": "https://www.youtube.com/watch?v=YXkOdWBwqaA",
+          "duration": "7:46"
+        },
+        {
+          "name": "冪等性：重跑兩次也不會壞的寫法",
+          "kind": "demo",
+          "target": "冪等性、Workers KV、D1",
+          "dose": "替你的排程任務設計一個冪等鍵，存進 KV 或 D1，重跑時先查再寫",
+          "title": "Idempotency - What it is and How to Implement it",
+          "channel": "Alex Hyett",
+          "url": "https://www.youtube.com/watch?v=XAccGbtl3Z8",
+          "duration": "8:05"
+        },
+        {
+          "name": "什麼時候該停止重試",
+          "kind": "pitfall",
+          "target": "重試與退避、告警",
+          "dose": "為你的重試邏輯加一個熔斷條件：連續失敗 N 次就停手並發告警",
+          "title": "Circuit Breaker Pattern in Microservices",
+          "channel": "ByteMonk",
+          "url": "https://www.youtube.com/watch?v=dJI2saoM5_k",
+          "duration": "9:54"
+        }
+      ]
+    },
+    {
+      "id": "ch12-u3",
+      "name": "結構化日誌與告警：讓系統主動來找你",
+      "type": "capability",
+      "assessment": "把排程任務的輸出從 print 改成 JSON 結構化日誌，每筆至少帶上時間戳（UTC）、任務名稱、執行 ID、結果狀態與耗時。驗證方法：跑三次任務，然後只用一行 grep 或 jq 就能撈出「昨天所有失敗的執行」並算出平均耗時；如果你得靠肉眼讀 log 才找得到，就是還沒結構化。接著關掉排程一整個週期，確認你在下一次預期執行時間過後的十分鐘內，真的收到了一封「這次沒跑」的通知，而不是三天後自己想起來才發現。",
+      "tight": [
+        "只在失敗時才記 log，成功的執行完全沒有痕跡，無法判斷是否有跑",
+        "字串拼接式的 log，事後無法過濾、無法聚合",
+        "只監控「執行失敗」，卻沒監控「根本沒執行」",
+        "告警設得太吵，兩週後所有人都學會忽略它"
+      ],
+      "weak": [
+        "輸出可被機器查詢的 JSON 結構化日誌並帶上關聯 ID",
+        "用 SRE 四大黃金訊號決定該監控什麼，而不是什麼都監控",
+        "替排程任務裝上心跳監控，沒跑就會有人被通知",
+        "設計一條「一定會被看見」的告警路徑並定期演練"
+      ],
+      "lesson": {
+        "title": "12 Logging BEST Practices in 12 minutes",
+        "channel": "Better Stack",
+        "url": "https://www.youtube.com/watch?v=I2mWnh66Bkg",
+        "duration": "12:00",
+        "why": "十二分鐘把結構化、分級、關聯 ID、敏感資料遮蔽這些真正會影響事後排查的原則講完，語言中立，套到任何 runtime 都成立。"
+      },
+      "drills": [
+        {
+          "name": "該監控什麼：四大黃金訊號",
+          "kind": "deep",
+          "target": "告警、結構化日誌",
+          "dose": "替你的排程任務列出延遲、流量、錯誤、飽和度各自對應到哪個可量測的數字",
+          "title": "SRE Golden Signals Explained",
+          "channel": "IBM Technology",
+          "url": "https://www.youtube.com/watch?v=-U9E1PhrM3o",
+          "duration": "5:43"
+        },
+        {
+          "name": "心跳監控：沒跑也要有人知道",
+          "kind": "demo",
+          "target": "schedule 排程、Cron 運算式、告警、時區與 UTC",
+          "dose": "替你的排程接一個 check-in 監控，然後故意停掉一次，確認通知真的送到",
+          "title": "Getting Started With Sentry Cron Monitoring",
+          "channel": "Sentry",
+          "url": "https://www.youtube.com/watch?v=ommhEXC0QNo",
+          "duration": "24:45"
+        },
+        {
+          "name": "Workers 端的日誌與觀測",
+          "kind": "demo",
+          "target": "Workers 觀測、Cloudflare Workers、scheduled handler",
+          "dose": "在 Worker 開啟 observability，用查詢語法撈出上一次 scheduled 執行的日誌",
+          "title": "New in Workers Observability",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=nu4pTU8fR78",
+          "duration": "4:19"
+        },
+        {
+          "name": "告警疲勞：吵到沒人看的監控等於沒有監控",
+          "kind": "pitfall",
+          "target": "告警",
+          "dose": "檢查現有告警，刪掉或降級所有你最近兩週看到就直接關掉的那幾條",
+          "title": "How to Overcome Alert Fatigue in Your Alerting System | Introduction to SLOs | Grafana Labs",
+          "channel": "Grafana",
+          "url": "https://www.youtube.com/watch?v=gQ0z4t7In-Y",
+          "duration": "2:54"
+        }
+      ]
+    },
+    {
+      "id": "ch12-u4",
+      "name": "什麼時候該關掉自動化",
+      "type": "capability",
+      "assessment": "替你手上跑得最久的那個自動化任務，寫一份不超過一頁的停機判準：列出三個「立刻停」的訊號（例如當日 token 花費超過某個金額、連續三次執行失敗、輸出資料筆數異常暴增）、對應的關閉方式，以及誰有權按下它。驗證方法：實際演練一次——把該任務停掉，記錄從你決定要停到它真的不再執行，中間花了幾分鐘、動了幾個地方。如果超過五分鐘或需要翻文件才找得到開關，代表你的停機路徑還不能用。同時確認停掉之後有沒有留下未完成的中間狀態需要手動清理。",
+      "tight": [
+        "只設計了怎麼開，沒設計怎麼關，出事時要現場翻設定",
+        "沒有花費上限，等到帳單寄來才知道跑了多久",
+        "讓 agent 讀取外部內容又同時握有寫入權限，等著被 prompt injection 接管",
+        "把「自動化壞掉」當成技術問題檢討，沒回頭問這件事該不該自動化"
+      ],
+      "weak": [
+        "寫得出明確的停機判準與單一的關閉開關",
+        "為 token 與雲端費用設上限與異常告警",
+        "辨識哪些步驟必須保留人工確認，哪些可以全自動",
+        "事後用不究責的檢討把單次事故轉成流程改動"
+      ],
+      "lesson": {
+        "title": "How to Build Human-in-the-Loop for AI Agents (Practical Guide)",
+        "channel": "Dave Ebbelaar",
+        "url": "https://www.youtube.com/watch?v=7GOxUgVTz3s",
+        "duration": "24:48",
+        "why": "直接處理「哪一步要停下來等人」這個判斷，而且是可落地的實作而非理念宣示，正好收束全課：無人值守不等於無人負責。"
+      },
+      "drills": [
+        {
+          "name": "帳單失控：自動化最安靜的失敗模式",
+          "kind": "pitfall",
+          "target": "Token 成本、Workers 免費額度",
+          "dose": "替你的雲端帳號與 API 金鑰各設一組預算告警門檻，今天就設好",
+          "title": "How to Burn Money in the Cloud // Avoid AWS, GCP, Azure Cost Disasters",
+          "channel": "Fireship",
+          "url": "https://www.youtube.com/watch?v=N6lYcXjd4pg",
+          "duration": "9:00"
+        },
+        {
+          "name": "Prompt Injection：無人值守的 agent 為什麼危險",
+          "kind": "deep",
+          "target": "Prompt Injection、Claude Code、Headless 模式、MCP",
+          "dose": "檢查你的 headless 任務會讀進哪些外部內容，把其中的寫入權限縮到最小",
+          "title": "Securing AI Agents: How to Prevent Hidden Prompt Injection Attacks",
+          "channel": "IBM Technology",
+          "url": "https://www.youtube.com/watch?v=5ZA1lTxTH3c",
+          "duration": "10:08"
+        },
+        {
+          "name": "把 token 花費變成看得見的數字",
+          "kind": "demo",
+          "target": "Token 成本、Claude Code 排程、CLAUDE.md",
+          "dose": "量一次你的排程任務單次執行的 token 用量，乘上頻率算出月成本",
+          "title": "The Hidden Cost of Claude Code: Cost Optimization and Token Usage Monitoring",
+          "channel": "Bill Prin - AI Engineering",
+          "url": "https://www.youtube.com/watch?v=HCko-NxCD_8",
+          "duration": "7:47"
+        }
+      ]
+    }
+  ]
+}

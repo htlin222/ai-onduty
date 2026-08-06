@@ -1,0 +1,234 @@
+{
+  "chapter": "CH1",
+  "title": "無人值守的心智模型",
+  "units": [
+    {
+      "id": "ch1-u1",
+      "name": "五個零件：觸發器、執行環境、狀態、憑證、可觀測性",
+      "type": "concept",
+      "assessment": "在自己的 GitHub repo 建一個 .github/workflows/hello.yml，同時掛上 workflow_dispatch 與 push 兩個 Workflow 觸發事件，內容只做三件事：印出 runner 作業系統、讀一個你事先設好的 GitHub Secrets 並用 echo 印出來、最後故意讓某個 step 失敗。接著到 Actions 頁面對照五個零件：哪一列是觸發器、Runner 是什麼機器、Secrets 在日誌裡是不是被遮成 ***、失敗的 step 紅叉出現在哪一層。你要能指著畫面說出每個零件對應到 YAML 的哪一行，並且看到 secret 確實被遮蔽而不是明文外流。",
+      "tight": [
+        "把 Job 與 Step 搞混，以為同一個 workflow 的兩個 job 共用同一台 Runner 的檔案系統",
+        "Runner 每次都是全新機器，上一輪寫的檔案不會留著，狀態必須靠 Actions 快取或 Artifacts 帶過去",
+        "把 API 金鑰寫死在 Workflow YAML 裡而不是放進 GitHub Secrets",
+        "只看綠勾不看日誌，沒發現 step 其實吞掉了錯誤碼"
+      ],
+      "weak": [
+        "能用觸發器、執行環境、狀態、憑證、可觀測性五個詞拆解任何一條自動化流程",
+        "能讀懂一份 Workflow YAML，指出 Job 與 Step 的邊界和 Runner 的來源",
+        "會用 GitHub Secrets 注入憑證，並確認日誌有遮蔽",
+        "知道去哪裡看執行日誌、Status Badge 與失敗通知"
+      ],
+      "lesson": {
+        "title": "How to use GitHub Actions | GitHub for Beginners",
+        "channel": "GitHub",
+        "url": "https://www.youtube.com/watch?v=BQrohJ3PT7I",
+        "duration": "8:04",
+        "why": "GitHub 官方今年出的入門片，八分鐘就把 workflow / event / job / step / runner 這套共同語彙立起來，而且用的是現行 YAML 語法，不像多數熱門教學停在幾年前的寫法。整章後面談觸發器與執行環境時都用這支的詞。"
+      },
+      "drills": [
+        {
+          "name": "把五個零件放進一條真實流水線",
+          "kind": "deep",
+          "target": "GitHub Actions、Workflow YAML、Job 與 Step、Runner、Marketplace Action",
+          "dose": "照著片子拆解自己 repo 裡任一個現有 workflow，畫出 job 之間的依賴圖，標出哪些 step 用的是 Marketplace Action",
+          "title": "GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker",
+          "channel": "TechWorld with Nana",
+          "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
+          "duration": "32:31"
+        },
+        {
+          "name": "憑證怎麼進到執行環境",
+          "kind": "demo",
+          "target": "GitHub Secrets、GitHub Environments、Anthropic API 金鑰",
+          "dose": "在 repo 設定裡建一個 Secret，寫一個 step 把它當環境變數傳進腳本，然後檢查日誌確認值被遮成 ***",
+          "title": "Secrets and Environment Variables in your GitHub Action",
+          "channel": "Dev Leonardo",
+          "url": "https://www.youtube.com/watch?v=dPLPSaFqJmY",
+          "duration": "8:12"
+        },
+        {
+          "name": "那個你沒設定卻一直存在的權杖",
+          "kind": "pitfall",
+          "target": "GITHUB_TOKEN 權限、GitHub Secrets、Pull Request",
+          "dose": "在自己的 workflow 頂層加上 permissions: contents: read，重跑一次，看哪些 step 因為權限不足而壞掉",
+          "title": "GitHub Actions: GITHUB_TOKEN Explained | How it works, Change Permissions, Customizations",
+          "channel": "CoderDave",
+          "url": "https://www.youtube.com/watch?v=jEK07KPEjnY",
+          "duration": "6:09"
+        }
+      ]
+    },
+    {
+      "id": "ch1-u2",
+      "name": "事件驅動 vs 定時排程：什麼時候該用哪個",
+      "type": "concept",
+      "assessment": "挑一個你真的想自動化的任務，先寫下它的觸發條件是「有事發生」還是「時間到了」。然後在同一個 repo 開兩條 workflow：一條用 push 或 repository_dispatch 之類的 Workflow 觸發事件，一條用 schedule 加 cron 運算式設成每十分鐘跑一次。兩條都只做印出時間戳。等三十分鐘後回來看 Actions 執行記錄，回答三個問題：排程那條實際起跑時間跟你寫的 cron 差了幾分鐘、時間是 UTC 還是你的本地時區、事件那條有沒有一次沒被觸發。能講出這三個答案，才算真的分得清兩者。",
+      "tight": [
+        "GitHub Actions 的 schedule 排程只保證大約時間，尖峰時段延遲十幾分鐘是常態，不能當精準鬧鐘用",
+        "cron 運算式一律吃 UTC，寫台北時間的人幾乎都會差八小時",
+        "公開 repo 長期沒有 commit，schedule 排程會被自動停用",
+        "該用事件的地方硬用輪詢排程，等於自己燒掉配額換延遲"
+      ],
+      "weak": [
+        "拿到一個需求能立刻判斷該掛 Workflow 觸發事件還是 schedule 排程",
+        "會寫 cron 運算式，並用 UTC 換算成自己要的本地時間",
+        "理解 webhook 推送與定時輪詢在延遲、成本、可靠度上的取捨",
+        "知道 Cron Triggers 與 GitHub Actions schedule 是同一個心智模型的兩種實作"
+      ],
+      "lesson": {
+        "title": "Webhooks for Beginners – From Polling to Real‑Time Events",
+        "channel": "Ctrl Alt Explain",
+        "url": "https://www.youtube.com/watch?v=bXY7899m6M8",
+        "duration": "7:33",
+        "why": "這支正面處理本單元的核心抉擇：從「定時去問一次」演進到「有事就通知我」，把延遲與浪費的取捨講得很具體。比其他純講事件驅動架構的片子更貼近個人自動化的尺度，不會一開口就是 Kafka。"
+      },
+      "drills": [
+        {
+          "name": "官方示範的五種觸發時機",
+          "kind": "demo",
+          "target": "Workflow 觸發事件、schedule 排程、GitHub Actions、Marketplace Action",
+          "dose": "從片中挑一個最接近你需求的場景，把它的 on: 區塊抄進自己的 repo 跑通一次",
+          "title": "5 ways to automate everyday workflows with GitHub Actions",
+          "channel": "GitHub",
+          "url": "https://www.youtube.com/watch?v=2p1D29zJdBI",
+          "duration": "15:20"
+        },
+        {
+          "name": "事件驅動到底在驅動什麼",
+          "kind": "deep",
+          "target": "Workflow 觸發事件、Rate Limit、告警",
+          "dose": "把自己手上一個排程任務改寫成事件描述，寫下「誰發事件、誰收事件、漏收了會怎樣」",
+          "title": "Event-Driven Architecture: Explained in 7 Minutes!",
+          "channel": "Alex Hyett",
+          "url": "https://www.youtube.com/watch?v=gOuAqRaDdHA",
+          "duration": "7:18"
+        },
+        {
+          "name": "排程最常見的翻車原因：時區",
+          "kind": "pitfall",
+          "target": "時區與 UTC、Cron 運算式、schedule 排程",
+          "dose": "把你已經寫好的 cron 運算式重新用 UTC 驗算一次，並在 YAML 註解裡寫上對應的本地時間",
+          "title": "UTC vs Timezone - The Bug That Costs Developers Hours",
+          "channel": "LearnThatStack",
+          "url": "https://www.youtube.com/watch?v=rPHZwB9rLYM",
+          "duration": "5:46"
+        }
+      ]
+    },
+    {
+      "id": "ch1-u3",
+      "name": "冪等性：為什麼「同一件事跑兩次」是常態而不是意外",
+      "type": "concept",
+      "assessment": "拿你在上一單元寫的排程 workflow，讓它做一件有副作用的事，例如往某個檔案 append 一行、或呼叫一次會建立資料的 API。然後手動用 workflow_dispatch 連按三次觸發。去看結果：是不是真的多了三筆。接著改成冪等版本，做法是先算一把去重鍵（例如當天日期或內容雜湊），執行前先檢查存不存在，存在就直接跳過並在日誌印出 skipped。再連按三次，確認只有第一次真的寫入、後兩次留下 skipped 記錄。你要能貼出這兩輪的日誌對照。",
+      "tight": [
+        "以為「排程一天一次」就等於「一天只會執行一次」，重試與手動補跑都會讓它變成多次",
+        "把重試與退避加上去卻沒加冪等性，等於把偶發失敗放大成重複副作用",
+        "去重鍵選成時間戳或隨機值，每次都不一樣，等於沒去重",
+        "只在程式裡判斷不寫進持久狀態，Runner 一換機器記憶就歸零"
+      ],
+      "weak": [
+        "能替一個有副作用的自動化任務設計出穩定的去重鍵",
+        "會用 Workers KV 或 D1 之類的外部狀態存放執行記錄，撐過無狀態的執行環境",
+        "理解至少一次投遞為什麼是預設，以及它跟重試與退避的關係",
+        "在寫任何排程任務前，會先問「這件事跑兩次會怎樣」"
+      ],
+      "lesson": {
+        "title": "Idempotency - What it is and How to Implement it",
+        "channel": "Alex Hyett",
+        "url": "https://www.youtube.com/watch?v=XAccGbtl3Z8",
+        "duration": "8:05",
+        "why": "八分鐘把冪等性從定義講到實作，重點放在「去重鍵怎麼選、狀態存哪裡」，正好是這個單元要學生帶走的東西。比起大量以支付系統為例的片子，它的抽象層級更適合先建立通則。"
+      },
+      "drills": [
+        {
+          "name": "重複訊息不是例外，是設計前提",
+          "kind": "deep",
+          "target": "冪等性、重試與退避、Queues",
+          "dose": "列出你目前所有自動化任務，標記每一個「重跑一次會不會出事」，出事的那些先排進待修清單",
+          "title": "Handling Duplicate Messages (Idempotent Consumers)",
+          "channel": "CodeOpinion",
+          "url": "https://www.youtube.com/watch?v=xeBY8fCWfvU",
+          "duration": "12:08"
+        },
+        {
+          "name": "把去重表真的寫出來",
+          "kind": "demo",
+          "target": "冪等性、Workers KV、D1、結構化日誌",
+          "dose": "照片中的模式做一張最小去重表，欄位只要去重鍵加處理時間，並在跳過時印出結構化日誌",
+          "title": "Fix Duplicate Messages with the Idempotent Consumer Pattern",
+          "channel": "Milan Jovanović",
+          "url": "https://www.youtube.com/watch?v=GsZ_ZtlRCBg",
+          "duration": "14:18"
+        },
+        {
+          "name": "重試機制怎麼把一次變成很多次",
+          "kind": "pitfall",
+          "target": "重試與退避、Rate Limit、冪等性、告警",
+          "dose": "替你的外部 API 呼叫加上指數退避與抖動，並設一個最大重試次數，超過就發告警而不是無限重試",
+          "title": "Retries & Exponential Backoff - Deep Dive",
+          "channel": "glich.stream",
+          "url": "https://www.youtube.com/watch?v=EW2Cc0r2mbc",
+          "duration": "31:18"
+        }
+      ]
+    },
+    {
+      "id": "ch1-u4",
+      "name": "免費額度地圖：Actions 分鐘數、Workers 請求數，你實際能跑多少",
+      "type": "concept",
+      "assessment": "打開 GitHub 帳號的 Settings 裡 Billing 頁面，記下這個月已用掉的 Actions 分鐘數與剩餘額度。然後拿你打算做的排程任務算一筆帳：單次執行秒數乘上每天跑幾次乘上三十天，注意私有 repo 上 macOS Runner 是十倍計費、Windows 是兩倍。同一件事再算一次 Cloudflare Workers 版本的成本，用每天請求數對照免費方案的每日請求上限與單次 CPU 時間上限。最後寫下一句結論：這個任務放 Actions 還是 Workers 比較划算，理由是分鐘數還是請求數先撞牆。",
+      "tight": [
+        "私有 repo 的 macOS Runner 以十倍計費，一條跑得爽的 matrix 策略可以在幾天內燒光整月分鐘數",
+        "公開 repo 的 Actions 分鐘數免費，很多人拿私有 repo 的經驗去推論導致誤判",
+        "Workers 免費額度算的是每日請求數與單次 CPU 時間，牆壁不在同一個維度上",
+        "沒設 timeout-minutes，一個卡住的 step 預設可以空轉六小時把配額吃光"
+      ],
+      "weak": [
+        "能估算一條 workflow 每月大概吃掉多少 Actions 分鐘數",
+        "知道 Actions 快取與 Artifacts 怎麼縮短執行時間、順便省配額",
+        "看得懂 Workers 免費額度的請求數與 CPU 時間兩條限制",
+        "能在 Actions 與 Cloudflare Workers 之間依成本做出選擇並說出理由"
+      ],
+      "lesson": {
+        "title": "GitHub Actions 2026 pricing changes",
+        "channel": "Abhishek.Veeramalla",
+        "url": "https://www.youtube.com/watch?v=FXYGeOA_TIo",
+        "duration": "13:14",
+        "why": "計費規則是這一章最容易過時的部分，這支是少數專講最新一輪 Actions 計費調整的片子，把分鐘數、Runner 倍率、免費與付費方案的界線攤開講。觀看數不高但主題極精準，市面上沒有更新的同題材來源。"
+      },
+      "drills": [
+        {
+          "name": "用快取把分鐘數砍掉一半",
+          "kind": "demo",
+          "target": "Actions 快取、Artifacts、GitHub Actions、Runner",
+          "dose": "在你最慢的那條 workflow 加上依賴快取，記錄加之前與加之後的執行秒數差",
+          "title": "Caching Dependencies to SPEED UP Workflows in GitHub Actions",
+          "channel": "CoderDave",
+          "url": "https://www.youtube.com/watch?v=BDQivAobxKA",
+          "duration": "5:58"
+        },
+        {
+          "name": "Cloudflare 這邊的免費額度長什麼樣",
+          "kind": "deep",
+          "target": "Cloudflare Workers、Workers 免費額度、Cloudflare Pages、Workers KV",
+          "dose": "註冊一個 Workers 免費帳號，部署 hello world，然後在 Dashboard 找到請求數與 CPU 時間的用量圖",
+          "title": "I've been sleeping on Cloudflare's compute offerings - Free serverless hosting that scales",
+          "channel": "backpine labs",
+          "url": "https://www.youtube.com/watch?v=DJtOn_Vt1uw",
+          "duration": "11:12"
+        },
+        {
+          "name": "帳單失控是怎麼發生的",
+          "kind": "pitfall",
+          "target": "Workers 免費額度、Token 成本、告警、Rate Limit",
+          "dose": "替你的雲端帳號設一個用量上限或預算告警，讓失控的迴圈能被擋下來而不是等帳單來",
+          "title": "when your serverless computing bill goes parabolic...",
+          "channel": "Fireship",
+          "url": "https://www.youtube.com/watch?v=SCIfWhAheVw",
+          "duration": "3:51"
+        }
+      ]
+    }
+  ]
+}

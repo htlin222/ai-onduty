@@ -1,0 +1,1409 @@
+{
+ "96jN2OCOfLs": {
+  "status": "OK",
+  "seconds": 1789,
+  "views": 1449642,
+  "channel": "Sequoia Capital",
+  "title": "Andrej Karpathy: From Vibe Coding to Agentic Engineering w/ Stephanie Zhan"
+ },
+ "BQrohJ3PT7I": {
+  "status": "OK",
+  "seconds": 484,
+  "views": 47770,
+  "channel": "GitHub",
+  "title": "How to use GitHub Actions | GitHub for Beginners"
+ },
+ "R8_veQiYBjI": {
+  "status": "OK",
+  "seconds": 1950,
+  "views": 2223553,
+  "channel": "TechWorld with Nana",
+  "title": "GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker"
+ },
+ "dPLPSaFqJmY": {
+  "status": "OK",
+  "seconds": 492,
+  "views": 88740,
+  "channel": "Dev Leonardo",
+  "title": "Secrets and Environment Variables in your GitHub Action"
+ },
+ "jEK07KPEjnY": {
+  "status": "OK",
+  "seconds": 369,
+  "views": 24669,
+  "channel": "CoderDave",
+  "title": "GitHub Actions: GITHUB_TOKEN Explained | How it works, Change Permissions, Customizations"
+ },
+ "bXY7899m6M8": {
+  "status": "OK",
+  "seconds": 452,
+  "views": 74693,
+  "channel": "Ctrl Alt Explain",
+  "title": "Webhooks for Beginners – From Polling to Real‑Time Events"
+ },
+ "2p1D29zJdBI": {
+  "status": "OK",
+  "seconds": 919,
+  "views": 6966,
+  "channel": "GitHub",
+  "title": "5 ways to automate everyday workflows with GitHub Actions"
+ },
+ "gOuAqRaDdHA": {
+  "status": "OK",
+  "seconds": 437,
+  "views": 268562,
+  "channel": "Alex Hyett",
+  "title": "Event-Driven Architecture: Explained in 7 Minutes!"
+ },
+ "rPHZwB9rLYM": {
+  "status": "OK",
+  "seconds": 345,
+  "views": 33862,
+  "channel": "LearnThatStack",
+  "title": "UTC vs Timezone - The Bug That Costs Developers Hours"
+ },
+ "XAccGbtl3Z8": {
+  "status": "OK",
+  "seconds": 484,
+  "views": 69017,
+  "channel": "Alex Hyett",
+  "title": "Idempotency - What it is and How to Implement it"
+ },
+ "xeBY8fCWfvU": {
+  "status": "OK",
+  "seconds": 728,
+  "views": 27620,
+  "channel": "CodeOpinion",
+  "title": "Handling Duplicate Messages (Idempotent Consumers)"
+ },
+ "GsZ_ZtlRCBg": {
+  "status": "OK",
+  "seconds": 858,
+  "views": 9927,
+  "channel": "Milan Jovanović",
+  "title": "Fix Duplicate Messages with the Idempotent Consumer Pattern"
+ },
+ "EW2Cc0r2mbc": {
+  "status": "OK",
+  "seconds": 1877,
+  "views": 3303,
+  "channel": "glich.stream",
+  "title": "Retries & Exponential Backoff - Deep Dive"
+ },
+ "FXYGeOA_TIo": {
+  "status": "OK",
+  "seconds": 793,
+  "views": 9254,
+  "channel": "Abhishek.Veeramalla",
+  "title": "GitHub Actions 2026 pricing changes"
+ },
+ "BDQivAobxKA": {
+  "status": "OK",
+  "seconds": 357,
+  "views": 12192,
+  "channel": "CoderDave",
+  "title": "Caching Dependencies to SPEED UP Workflows in GitHub Actions"
+ },
+ "DJtOn_Vt1uw": {
+  "status": "OK",
+  "seconds": 672,
+  "views": 103893,
+  "channel": "backpine labs",
+  "title": "I've been sleeping on Cloudflare's compute offerings - Free serverless hosting that scales"
+ },
+ "SCIfWhAheVw": {
+  "status": "OK",
+  "seconds": 231,
+  "views": 1178402,
+  "channel": "Fireship",
+  "title": "when your serverless computing bill goes parabolic..."
+ },
+ "dRsjO-88nBs": {
+  "status": "OK",
+  "seconds": 1258,
+  "views": 80067,
+  "channel": "Anthropic",
+  "title": "Building headless automation with Claude Code | Code w/ Claude"
+ },
+ "lY_QdF0Nnio": {
+  "status": "OK",
+  "seconds": 1668,
+  "views": 14051,
+  "channel": "ExamPro",
+  "title": "Claude Code Headless Automation & Agent Workflows"
+ },
+ "HIJVMVBM4KM": {
+  "status": "OK",
+  "seconds": 870,
+  "views": 11197,
+  "channel": "Edward Donner",
+  "title": "When to Use Claude Agent SDK: the Agent Harness explained"
+ },
+ "3CSi8QAoN-s": {
+  "status": "OK",
+  "seconds": 411,
+  "views": 45887,
+  "channel": "Matt Pocock",
+  "title": "How to actually force Claude Code to use the right CLI (don't use CLAUDE.md)"
+ },
+ "9wlZkLknXSw": {
+  "status": "OK",
+  "seconds": 838,
+  "views": 4182,
+  "channel": "TechWithDavid",
+  "title": "Claude Code with GitHub Actions"
+ },
+ "TU0ZcDFq0e0": {
+  "status": "OK",
+  "seconds": 295,
+  "views": 102153,
+  "channel": "Net Ninja",
+  "title": "Claude Code Tutorial #4 - Tools & Permissions"
+ },
+ "x0IQKEEOawQ": {
+  "status": "OK",
+  "seconds": 242,
+  "views": 5242,
+  "channel": "Software Engineer Meets AI",
+  "title": "Claude Code + GitHub Actions - Full Workflow Breakdown"
+ },
+ "SJoLSsxJCoY": {
+  "status": "OK",
+  "seconds": 262,
+  "views": 23185,
+  "channel": "This Week in AI",
+  "title": "How to Set Up Claude Code GitHub Integration (Complete Guide)"
+ },
+ "pkSxISewcw8": {
+  "status": "OK",
+  "seconds": 341,
+  "views": 108082,
+  "channel": "Nate Herk | AI Automation",
+  "title": "STOP Using Bypass Permissions, Use This New Feature Instead"
+ },
+ "NbGdOmMd5vQ": {
+  "status": "OK",
+  "seconds": 475,
+  "views": 6880,
+  "channel": "Build at Scale",
+  "title": "Turn GitHub Issues into PRs Automatically (Claude Code)"
+ },
+ "PvqMVLbdO-s": {
+  "status": "OK",
+  "seconds": 281,
+  "views": 8035,
+  "channel": "Bill Prin - AI Engineering",
+  "title": "Claude Code + GitHub Actions = AI Pull Requests"
+ },
+ "Z9EVVDCgm8M": {
+  "status": "OK",
+  "seconds": 1176,
+  "views": 2839,
+  "channel": "Duran 技術冶煉廠",
+  "title": "GitHub Copilot Coding Agent 超實用教學｜自動修 Bug、寫測試、拉 PR 一次搞懂"
+ },
+ "UbfhVXJn6fk": {
+  "status": "OK",
+  "seconds": 1172,
+  "views": 13315,
+  "channel": "John Hammond",
+  "title": "Bypassing Branch Protections with Github Actions (CI/CD)"
+ },
+ "OtG6hBDSt24": {
+  "status": "OK",
+  "seconds": 2014,
+  "views": 1400,
+  "channel": "NDC Conferences",
+  "title": "Hijacking Google’s CI/CD Through Prompt Injection:The New Era of AI-Based Exploits-Mackenzie Jackson"
+ },
+ "HCko-NxCD_8": {
+  "status": "OK",
+  "seconds": 466,
+  "views": 10196,
+  "channel": "Bill Prin - AI Engineering",
+  "title": "The Hidden Cost of Claude Code: Cost Optimization and Token Usage Monitoring"
+ },
+ "tALqym3jJLs": {
+  "status": "OK",
+  "seconds": 252,
+  "views": 60598,
+  "channel": "Software Engineer Meets AI",
+  "title": "How to Optimize Token Usage in Claude Code"
+ },
+ "5ZA1lTxTH3c": {
+  "status": "OK",
+  "seconds": 607,
+  "views": 27371,
+  "channel": "IBM Technology",
+  "title": "Securing AI Agents: How to Prevent Hidden Prompt Injection Attacks"
+ },
+ "VQdim50QJw8": {
+  "status": "OK",
+  "seconds": 202,
+  "views": 3131,
+  "channel": "KodeKloud",
+  "title": "What Is Prompt Injection? The Real Risk in AI Agents"
+ },
+ "eSP7PLTXNy8": {
+  "status": "OK",
+  "seconds": 1323,
+  "views": 281189,
+  "channel": "Claude",
+  "title": "Build a proactive agent workflow with Claude Code"
+ },
+ "j3aXJNu9804": {
+  "status": "OK",
+  "seconds": 1087,
+  "views": 211282,
+  "channel": "Nick Saraev",
+  "title": "Claude Routines Just Dropped, And It's Perfect"
+ },
+ "n-2L3dKAxEA": {
+  "status": "OK",
+  "seconds": 447,
+  "views": 2566,
+  "channel": "Luke J Byrne (AI Luke)",
+  "title": "Claude Code Loops vs Scheduled Tasks (Key Differences Explained)"
+ },
+ "yVnsU-xqng4": {
+  "status": "OK",
+  "seconds": 596,
+  "views": 4771,
+  "channel": "Better Stack",
+  "title": "Claude Routines: The Hidden Costs Nobody Talks About"
+ },
+ "l6V0u3ZIgDI": {
+  "status": "OK",
+  "seconds": 1795,
+  "views": 9136,
+  "channel": "Allie K Miller",
+  "title": "Claude Code Commands & Cron Jobs: Full Setup Tutorial"
+ },
+ "J5B9UGTuNoM": {
+  "status": "OK",
+  "seconds": 1850,
+  "views": 122386,
+  "channel": "IndyDevDan",
+  "title": "I’m HOOKED on Claude Code Hooks: Advanced Agentic Coding"
+ },
+ "IkaPHiMDazM": {
+  "status": "OK",
+  "seconds": 201,
+  "views": 302156,
+  "channel": "Claude",
+  "title": "Hooks in Claude Code"
+ },
+ "8T0kFSseB58": {
+  "status": "OK",
+  "seconds": 713,
+  "views": 15541,
+  "channel": "Greg Baugues",
+  "title": "Claude Code - Getting Started with Hooks"
+ },
+ "G9OBGn0h6LE": {
+  "status": "OK",
+  "seconds": 882,
+  "views": 8792,
+  "channel": "Joe Rhew",
+  "title": "Claude Code Hooks: Get Notified When Tasks Finish"
+ },
+ "wj7mHCviMvs": {
+  "status": "OK",
+  "seconds": 986,
+  "views": 30576,
+  "channel": "Gary Chen",
+  "title": "15 分鐘學完 CLAUDE.md：從入門到精通"
+ },
+ "O0FGCxkHM-U": {
+  "status": "OK",
+  "seconds": 181,
+  "views": 468354,
+  "channel": "Claude",
+  "title": "The CLAUDE.md file"
+ },
+ "Phr7vBx9yFQ": {
+  "status": "OK",
+  "seconds": 655,
+  "views": 102373,
+  "channel": "Net Ninja",
+  "title": "Claude Code Tutorial #8 - Subagents"
+ },
+ "G6Qbnitlwjk": {
+  "status": "OK",
+  "seconds": 792,
+  "views": 42495,
+  "channel": "Dreams of Code",
+  "title": "So, you've committed a secret, what next?"
+ },
+ "hux-W8PAxYE": {
+  "status": "OK",
+  "seconds": 133,
+  "views": 7393,
+  "channel": "geralexgr",
+  "title": "Scan for secrets and passwords with GitLeaks"
+ },
+ "iyw-qZF_vF8": {
+  "status": "OK",
+  "seconds": 495,
+  "views": 4939,
+  "channel": "GitGuardian",
+  "title": "What happens after leaking an API key on GitHub? Experiment leaking AWS API key into GitHub"
+ },
+ "tXv_npAP90k": {
+  "status": "OK",
+  "seconds": 281,
+  "views": 22101,
+  "channel": "CoderDave",
+  "title": "Manage Secrets in GitHub | GitHub Repository Secrets vs Environment Secrets"
+ },
+ "Io5UFJlEJKc": {
+  "status": "OK",
+  "seconds": 1034,
+  "views": 14668,
+  "channel": "GitHub",
+  "title": "Securely deploy to AWS with GitHub Actions and OIDC"
+ },
+ "43vH_lnM7x0": {
+  "status": "OK",
+  "seconds": 1442,
+  "views": 31067,
+  "channel": "ArjanCodes",
+  "title": "Retry Pattern: The Secret to Resilient Python Code"
+ },
+ "YXkOdWBwqaA": {
+  "status": "OK",
+  "seconds": 466,
+  "views": 77975,
+  "channel": "ByteByteGo",
+  "title": "Rate Limiter System Design: Token Bucket, Leaky Bucket, Scaling"
+ },
+ "dJI2saoM5_k": {
+  "status": "OK",
+  "seconds": 594,
+  "views": 64617,
+  "channel": "ByteMonk",
+  "title": "Circuit Breaker Pattern in Microservices"
+ },
+ "I2mWnh66Bkg": {
+  "status": "OK",
+  "seconds": 720,
+  "views": 268838,
+  "channel": "Better Stack",
+  "title": "12 Logging BEST Practices in 12 minutes"
+ },
+ "-U9E1PhrM3o": {
+  "status": "OK",
+  "seconds": 342,
+  "views": 27992,
+  "channel": "IBM Technology",
+  "title": "SRE Golden Signals Explained"
+ },
+ "ommhEXC0QNo": {
+  "status": "OK",
+  "seconds": 1485,
+  "views": 3093,
+  "channel": "Sentry",
+  "title": "Getting Started With Sentry Cron Monitoring"
+ },
+ "nu4pTU8fR78": {
+  "status": "OK",
+  "seconds": 258,
+  "views": 1068,
+  "channel": "Cloudflare Developers",
+  "title": "New in Workers Observability"
+ },
+ "gQ0z4t7In-Y": {
+  "status": "OK",
+  "seconds": 173,
+  "views": 1231,
+  "channel": "Grafana",
+  "title": "How to Overcome Alert Fatigue in Your Alerting System | Introduction to SLOs | Grafana Labs"
+ },
+ "7GOxUgVTz3s": {
+  "status": "OK",
+  "seconds": 1488,
+  "views": 10646,
+  "channel": "Dave Ebbelaar",
+  "title": "How to Build Human-in-the-Loop for AI Agents (Practical Guide)"
+ },
+ "N6lYcXjd4pg": {
+  "status": "OK",
+  "seconds": 540,
+  "views": 594978,
+  "channel": "Fireship",
+  "title": "How to Burn Money in the Cloud // Avoid AWS, GCP, Azure Cost Disasters"
+ },
+ "rE2zRhZdjFU": {
+  "status": "OK",
+  "seconds": 868,
+  "views": 268892,
+  "channel": "GitHub",
+  "title": "Beginner Git commands you need to know (WITH EXAMPLES)"
+ },
+ "FKXRiAiQFiY": {
+  "status": "OK",
+  "seconds": 951,
+  "views": 274406,
+  "channel": "PAPAYA 電腦教室",
+  "title": "程式與網頁開發者必備技能！Git 和 GitHub 零基礎快速上手，輕鬆掌握版本控制的要訣！"
+ },
+ "e9lnsKot_SQ": {
+  "status": "OK",
+  "seconds": 258,
+  "views": 890203,
+  "channel": "ByteByteGo",
+  "title": "How Git Works: Explained in 4 Minutes"
+ },
+ "HosPml1qkrg": {
+  "status": "OK",
+  "seconds": 501,
+  "views": 204271,
+  "channel": "Visual Studio Code",
+  "title": "The EXTREMELY helpful guide to merge conflicts"
+ },
+ "eN8weZybfS0": {
+  "status": "OK",
+  "seconds": 902,
+  "views": 3195,
+  "channel": "高見龍",
+  "title": "【GIT 小教室】「啊，我忘記開分支了！」"
+ },
+ "6EQN0gJL7y8": {
+  "status": "OK",
+  "seconds": 755,
+  "views": 57333,
+  "channel": "corbin",
+  "title": "How To Use GitHub Pull Requests"
+ },
+ "nCKdihvneS0": {
+  "status": "OK",
+  "seconds": 224,
+  "views": 293077,
+  "channel": "GitHub",
+  "title": "How to create a pull request in 4 min | GitHub for Beginners"
+ },
+ "NTgSLc8OIqA": {
+  "status": "OK",
+  "seconds": 516,
+  "views": 19972,
+  "channel": "工程師 Bruce 的玩具間",
+  "title": "要 Code Review 幹嘛？5招做得更好"
+ },
+ "CNCE1gts2Yw": {
+  "status": "OK",
+  "seconds": 463,
+  "views": 69360,
+  "channel": "Eddie Jaoude",
+  "title": "GitHub branch rules (protect your git branches)"
+ },
+ "BII6ZY2Rnlc": {
+  "status": "OK",
+  "seconds": 650,
+  "views": 10676,
+  "channel": "DevOps & AI Toolkit",
+  "title": "GitHub CLI (gh) - How to manage repositories more efficiently"
+ },
+ "PPOL_hgMMLk": {
+  "status": "OK",
+  "seconds": 140,
+  "views": 18306,
+  "channel": "What Make Art",
+  "title": "Easy GitHub CLI Installation & Authentication"
+ },
+ "Ku9_0Mftiic": {
+  "status": "OK",
+  "seconds": 727,
+  "views": 21670,
+  "channel": "goobar",
+  "title": "Use GitHub CLI For Command Line Pull Request Management // GitHub CLI Tutorial"
+ },
+ "Nn8hYDhmizM": {
+  "status": "OK",
+  "seconds": 247,
+  "views": 7988,
+  "channel": "GitHub",
+  "title": "GitHub Actions in your terminal with GitHub CLI - GitHub Checkout"
+ },
+ "in_H8MbiHpw": {
+  "status": "OK",
+  "seconds": 772,
+  "views": 6370,
+  "channel": "Swashbuckling with Code",
+  "title": "Streamline your repo workflow with Github CLI"
+ },
+ "B3y-eH2Tkp8": {
+  "status": "OK",
+  "seconds": 270,
+  "views": 34983,
+  "channel": "devstuff",
+  "title": "How to Completely Remove .env/secrets File from Github Repository When Pushed By Mistake"
+ },
+ "Sdzd4N6L5Hg": {
+  "status": "OK",
+  "seconds": 1049,
+  "views": 7789,
+  "channel": "Integrations Ninjas",
+  "title": "Authenticate GitHub Actions with AWS Using OIDC — No Secrets Needed"
+ },
+ "eCOv4AeC6Ic": {
+  "status": "OK",
+  "seconds": 447,
+  "views": 3803,
+  "channel": "Scott Westover",
+  "title": "Introduction To GitHub Actions: Part 5 - Hello World Workflow"
+ },
+ "YLtlz88zrLg": {
+  "status": "OK",
+  "seconds": 372,
+  "views": 367263,
+  "channel": "Tom Shaw",
+  "title": "CI/CD Tutorial using GitHub Actions - Automated Testing & Automated Deployments"
+ },
+ "ljINpvCvHnQ": {
+  "status": "OK",
+  "seconds": 1347,
+  "views": 23750,
+  "channel": "Mickey Gousset",
+  "title": "Introduction to GitHub Actions - Part 1 - Your First GitHub Actions Workflow"
+ },
+ "RIeLtfGdB3w": {
+  "status": "OK",
+  "seconds": 398,
+  "views": 4816,
+  "channel": "bdougie",
+  "title": "3 Tips for Debugging GitHub Actions"
+ },
+ "jtKrINOzQ3A": {
+  "status": "OK",
+  "seconds": 560,
+  "views": 16196,
+  "channel": "KodeKloud",
+  "title": "What is GitHub Actions?  - Everything you need to know to get started"
+ },
+ "mFFXuXjVgkU": {
+  "status": "OK",
+  "seconds": 741,
+  "views": 401401,
+  "channel": "DevOps Journey",
+  "title": "Github Actions CI/CD - Everything you need to know to get started"
+ },
+ "2wJU225zKOw": {
+  "status": "OK",
+  "seconds": 695,
+  "views": 12666,
+  "channel": "TechTrapture",
+  "title": "GitHub Actions Runners: Understanding GitHub Hosted and Self hosted runners"
+ },
+ "JNqButrPjcE": {
+  "status": "OK",
+  "seconds": 337,
+  "views": 8454,
+  "channel": "Kahan Data Solutions",
+  "title": "How to set the order of your GitHub Action jobs"
+ },
+ "1uFVr15xDGg": {
+  "status": "OK",
+  "seconds": 1085,
+  "views": 759473,
+  "channel": "TechWorld with Nana",
+  "title": "Yaml Tutorial | Learn YAML in 18 mins"
+ },
+ "yiq5SA2aTys": {
+  "status": "OK",
+  "seconds": 240,
+  "views": 4513,
+  "channel": "DevTips Daily",
+  "title": "Understanding YAML for GitHub Actions and Running tests"
+ },
+ "BEki_rsWu4E": {
+  "status": "OK",
+  "seconds": 607,
+  "views": 182050,
+  "channel": "Kahan Data Solutions",
+  "title": "YAML Tutorial | Learn YAML in 10 Minutes"
+ },
+ "Qf0QlI6cjYk": {
+  "status": "OK",
+  "seconds": 68,
+  "views": 4346,
+  "channel": "Maxim Orlov",
+  "title": "Lint & Validate Github Actions Workflow in VSCode"
+ },
+ "Ugonll0e2Os": {
+  "status": "OK",
+  "seconds": 525,
+  "views": 23050,
+  "channel": "Dev Leonardo",
+  "title": "Run GitHub Actions locally - act LIVE DEMO"
+ },
+ "3tC42nIui6A": {
+  "status": "OK",
+  "seconds": 900,
+  "views": 5277,
+  "channel": "Testing Mini Bytes",
+  "title": "Part 3 - Workflow Triggers | Different Types of Triggers in Github Actions | Scheduling Workflow |"
+ },
+ "nQRgTUwGBBA": {
+  "status": "OK",
+  "seconds": 419,
+  "views": 34135,
+  "channel": "goobar",
+  "title": "Manually Trigger GitHub Actions Workflows Using workflow_dispatch - GitHub Actions Tutorial"
+ },
+ "ClLKbB_59Ec": {
+  "status": "OK",
+  "seconds": 1524,
+  "views": 4273,
+  "channel": "Mickey Gousset",
+  "title": "Introduction to GitHub Actions - Part 5 - Run A Workflow Against A Pull Request"
+ },
+ "yQM1ueUat3g": {
+  "status": "OK",
+  "seconds": 786,
+  "views": 1332,
+  "channel": "DevOps Hint",
+  "title": "Filtering GitHub Actions Workflow | Workflow syntax for GitHub Actions-filters with multiple events"
+ },
+ "LGY1jPUso5I": {
+  "status": "OK",
+  "seconds": 368,
+  "views": 25959,
+  "channel": "anthonywritescode",
+  "title": "setting up required github PR checks (beginner - intermediate) anthony explains #315"
+ },
+ "TmuqKFdh6kw": {
+  "status": "OK",
+  "seconds": 712,
+  "views": 2110,
+  "channel": "Mickey Gousset",
+  "title": "GitHub Actions - Trigger on a Custom Event"
+ },
+ "JYOGmLzMbpM": {
+  "status": "OK",
+  "seconds": 1216,
+  "views": 3377,
+  "channel": "Mickey Gousset",
+  "title": "Introduction to GitHub Actions - Part 4 - The GitHub Marketplace"
+ },
+ "_Jenrwr86kI": {
+  "status": "OK",
+  "seconds": 664,
+  "views": 4069,
+  "channel": "Scott Westover",
+  "title": "Introduction To GitHub Actions: Part 6 - GitHub Marketplace"
+ },
+ "zQdEsIBbVjE": {
+  "status": "OK",
+  "seconds": 1229,
+  "views": 3223,
+  "channel": "Mickey Gousset",
+  "title": "Create Your First Custom GitHub Action"
+ },
+ "v9Ob01zXZns": {
+  "status": "OK",
+  "seconds": 567,
+  "views": 17265,
+  "channel": "Eric Parker",
+  "title": "This Github Action was Malware?"
+ },
+ "Jn0kfAuJI2o": {
+  "status": "OK",
+  "seconds": 228,
+  "views": 5285,
+  "channel": "GitHub",
+  "title": "Keeping your GitHub Actions and workflows secure - GitHub Checkout"
+ },
+ "UEOtZvTCmDo": {
+  "status": "OK",
+  "seconds": 1796,
+  "views": 61183,
+  "channel": "Tech With Tim",
+  "title": "GitHub Actions (Branch Protection, Automated Testing) - Full Tutorial"
+ },
+ "MIWH2CpVyXs": {
+  "status": "OK",
+  "seconds": 1705,
+  "views": 129527,
+  "channel": "TechWorld with Nana",
+  "title": "The ONLY Continuous Integration (CI) Tutorial you need as an Engineer"
+ },
+ "Kr4VxMbF3LY": {
+  "status": "OK",
+  "seconds": 1219,
+  "views": 36980,
+  "channel": "Syntax",
+  "title": "Lint Like a Senior Developer w/ eslint + husky + lint staged + github actions"
+ },
+ "fL8de_m8imY": {
+  "status": "OK",
+  "seconds": 341,
+  "views": 15900,
+  "channel": "DevOps Directive",
+  "title": "GitHub Super Linter in 5 minutes! (Run Local + GitHub Actions)"
+ },
+ "Y8KdR-AyyyA": {
+  "status": "OK",
+  "seconds": 356,
+  "views": 7252,
+  "channel": "Jonathan Soma",
+  "title": "Fix \"Error: Process completed with exit code\" errors on GitHub Actions"
+ },
+ "Ijz_6vPa8RI": {
+  "status": "OK",
+  "seconds": 986,
+  "views": 1967,
+  "channel": "Mickey Gousset",
+  "title": "Mastering Matrix Jobs in GitHub Actions"
+ },
+ "MFxqvXeft_U": {
+  "status": "OK",
+  "seconds": 1270,
+  "views": 1252,
+  "channel": "DevOps Hint",
+  "title": "Matrix Strategy in GitHub Actions | Single-Dimension and Multi-Dimension Matrix in GitHub Actions"
+ },
+ "EmkjiuTOTmQ": {
+  "status": "OK",
+  "seconds": 196,
+  "views": 2800,
+  "channel": "Owen Conti",
+  "title": "Building a Job Matrix with GitHub Actions"
+ },
+ "06Ghp1-coVo": {
+  "status": "OK",
+  "seconds": 412,
+  "views": 3378,
+  "channel": "Artur Trzop",
+  "title": "GitHub Actions Cypress.io E2E testing parallel jobs with matrix feature (NodeJS YAML config)"
+ },
+ "58JUgGSyIcs": {
+  "status": "OK",
+  "seconds": 210,
+  "views": 1828,
+  "channel": "Jeezy Codes",
+  "title": "Building for macOS on GitHub Actions"
+ },
+ "7PVUjRXUY0o": {
+  "status": "OK",
+  "seconds": 742,
+  "views": 10858,
+  "channel": "Mickey Gousset",
+  "title": "Cache Management with GitHub actions"
+ },
+ "gRPIPiiTH-c": {
+  "status": "OK",
+  "seconds": 621,
+  "views": 1262,
+  "channel": "Swashbuckling with Code",
+  "title": "CI #5 - Why use the setup-node action?"
+ },
+ "yaN-NyTbx2w": {
+  "status": "OK",
+  "seconds": 643,
+  "views": 1924,
+  "channel": "Testing Mini Bytes",
+  "title": "Part 8 | Reduce workflow time | Caching Maven | Caching Docker Image Layers | Github Actions"
+ },
+ "5K8k-bSDnU0": {
+  "status": "OK",
+  "seconds": 698,
+  "views": 4887,
+  "channel": "anthonywritescode",
+  "title": "how I made pre-commit's github actions 3x faster (intermediate) anthony explains #533"
+ },
+ "4VI-q943J3o": {
+  "status": "OK",
+  "seconds": 522,
+  "views": 15968,
+  "channel": "Nx - Smart Monorepos - Fast CI",
+  "title": "The secret to fast CI!"
+ },
+ "vlySg5UPIm4": {
+  "status": "OK",
+  "seconds": 453,
+  "views": 18654,
+  "channel": "Mickey Gousset",
+  "title": "GitHub Actions - Upload Artifacts"
+ },
+ "UXMTOBkdvMY": {
+  "status": "OK",
+  "seconds": 239,
+  "views": 29048,
+  "channel": "Microsoft DevRadio",
+  "title": "Tip 7: Downloading artifacts in a GitHub Actions workflow"
+ },
+ "bYFotYSW5fQ": {
+  "status": "OK",
+  "seconds": 103,
+  "views": 2148,
+  "channel": "Pamela Fox",
+  "title": "Viewing Playwright Traces from GitHub Actions Artifacts"
+ },
+ "GlqQGLz6hfs": {
+  "status": "OK",
+  "seconds": 533,
+  "views": 3167,
+  "channel": "Dankore Media",
+  "title": "How to add a GitHub workflow status badge #actions #github #badge"
+ },
+ "bNVRxb-MKGo": {
+  "status": "OK",
+  "seconds": 370,
+  "views": 21551,
+  "channel": "gleb bahmutov",
+  "title": "Adding code coverage badge to your project"
+ },
+ "t068JaUiuj4": {
+  "status": "OK",
+  "seconds": 722,
+  "views": 2735,
+  "channel": "Ana's Dev Scribbles",
+  "title": "Deploy to Cloudflare pages from Github actions"
+ },
+ "O4jV8Zz2w9I": {
+  "status": "OK",
+  "seconds": 206,
+  "views": 25591,
+  "channel": "Cloudflare Developers",
+  "title": "Deploying from a Cloudflare Pages app from a GitHub repository"
+ },
+ "_QSr2_pxIJs": {
+  "status": "OK",
+  "seconds": 828,
+  "views": 23143,
+  "channel": "david hwang",
+  "title": "Deploy Hugo Blog to Github Pages via Github Actions w/ a Custom Domain"
+ },
+ "AknbizcLq4w": {
+  "status": "OK",
+  "seconds": 1267,
+  "views": 514359,
+  "channel": "TechWorld with Nana",
+  "title": "CI/CD Explained: The DevOps Skill That Makes You 10x More Valuable"
+ },
+ "cTJJkfCsTs4": {
+  "status": "OK",
+  "seconds": 514,
+  "views": 31703,
+  "channel": "Craylor",
+  "title": "Best free web hosting? Cloudflare vs. GitHub"
+ },
+ "w_37LDOy4sI": {
+  "status": "OK",
+  "seconds": 823,
+  "views": 34764,
+  "channel": "CoderDave",
+  "title": "GitHub Actions: Approvals, Environments and Visualization DEEP DIVE"
+ },
+ "5XfgT9A9PHw": {
+  "status": "OK",
+  "seconds": 744,
+  "views": 47784,
+  "channel": "Mickey Gousset",
+  "title": "GitHub Actions -  Getting Started With Environments"
+ },
+ "sVl6De94evo": {
+  "status": "OK",
+  "seconds": 507,
+  "views": 20910,
+  "channel": "Hello World",
+  "title": "Multi-stage deployments with GitHub Actions"
+ },
+ "10J40Euwu7I": {
+  "status": "OK",
+  "seconds": 495,
+  "views": 4694,
+  "channel": "GitHub",
+  "title": "Introduction to Deployment Protection Rules"
+ },
+ "g9wjfWutOuU": {
+  "status": "OK",
+  "seconds": 1172,
+  "views": 4032,
+  "channel": "Halborn",
+  "title": "CI/CD Series | Episode 2 | Bypassing Branch Protections with Github Actions"
+ },
+ "JOo6OaOnsIs": {
+  "status": "OK",
+  "seconds": 146,
+  "views": 2092,
+  "channel": "GitHub",
+  "title": "Passwordless deployments with GitHub Actions & OpenID Connect"
+ },
+ "XkhkkLBkAT4": {
+  "status": "OK",
+  "seconds": 1332,
+  "views": 24867,
+  "channel": "John Savill's Technical Training",
+  "title": "GitHub Azure AD OIDC Authentication"
+ },
+ "ZgVhU5qvK1M": {
+  "status": "OK",
+  "seconds": 693,
+  "views": 21863,
+  "channel": "Google Cloud Tech",
+  "title": "How to use Github Actions with Google's Workload Identity Federation"
+ },
+ "k3DBur7iEHM": {
+  "status": "OK",
+  "seconds": 1306,
+  "views": 511,
+  "channel": "fwd:cloudsec",
+  "title": "Not So Secret: The Hidden Risks of GitHub Actions Secrets"
+ },
+ "JMHs5lYpvAM": {
+  "status": "OK",
+  "seconds": 727,
+  "views": 9528,
+  "channel": "GitHub",
+  "title": "GitHub Actions: Limit workflow runs & Control permissions for GITHUB_TOKEN"
+ },
+ "me2TAKbgVTY": {
+  "status": "OK",
+  "seconds": 88,
+  "views": 60477,
+  "channel": "Endor Labs",
+  "title": "How to Detect Vulnerable GitHub Actions (like tj-actions/changed-files)"
+ },
+ "--tjLvfg_r0": {
+  "status": "OK",
+  "seconds": 496,
+  "views": 112580,
+  "channel": "Phoenix Security",
+  "title": "76/77 Trivy Releases Poisoned. How 1 Tag Redirect Stole CI/CD Secrets"
+ },
+ "7w0Ns8C1shQ": {
+  "status": "OK",
+  "seconds": 257,
+  "views": 1517,
+  "channel": "anthonywritescode",
+  "title": "avoiding shell injection in github actions (intermediate) anthony explains #479"
+ },
+ "ajuaFlUCwVk": {
+  "status": "OK",
+  "seconds": 902,
+  "views": 1612,
+  "channel": "GitHub",
+  "title": "Adopt a Security Mindset with GitHub Actions - Universe 2022"
+ },
+ "PaGp7Vi5gfM": {
+  "status": "OK",
+  "seconds": 752,
+  "views": 80593,
+  "channel": "Patrick Loeber",
+  "title": "Schedule Python Scripts with GitHub Actions FOR FREE | Python Automation"
+ },
+ "kh7piyS2XeE": {
+  "status": "OK",
+  "seconds": 290,
+  "views": 9072,
+  "channel": "Talking tech with Techielass",
+  "title": "Schedule GitHub Actions Using Cron Expressions"
+ },
+ "MlNeVGC0GUs": {
+  "status": "OK",
+  "seconds": 1366,
+  "views": 7104,
+  "channel": "John Savill's Technical Training",
+  "title": "cron Expressions"
+ },
+ "Bxf_HMs7SeQ": {
+  "status": "OK",
+  "seconds": 463,
+  "views": 43683,
+  "channel": "CodeOpinion",
+  "title": "Just store UTC? Handling Time Zones & Daylight Saving"
+ },
+ "9qljpi5jiMQ": {
+  "status": "OK",
+  "seconds": 1587,
+  "views": 117628,
+  "channel": "fasterthanlime",
+  "title": "GitHub Actions Feels Bad"
+ },
+ "0-FTLTVtG-g": {
+  "status": "OK",
+  "seconds": 325,
+  "views": 1917,
+  "channel": "Eddie Jaoude",
+  "title": "No scheduler? No Cron? No problem... use GitHub Actions"
+ },
+ "ZeXh-BBX1Qc": {
+  "status": "OK",
+  "seconds": 590,
+  "views": 3719,
+  "channel": "The Techzeen",
+  "title": "DevOps Tutorial #31: Git & GitHub | Job Concurrency in GitHub Actions | 2025"
+ },
+ "Sb_zLeHEVqQ": {
+  "status": "OK",
+  "seconds": 845,
+  "views": 21577,
+  "channel": "goobar",
+  "title": "Add Inputs to GitHub Actions Workflows - GitHub Actions Tutorial"
+ },
+ "a2vKVSzlmUU": {
+  "status": "OK",
+  "seconds": 486,
+  "views": 2385,
+  "channel": "Hussein Nasser",
+  "title": "Using GitHub Actions? Watch out for this Command Injunction Vulnerability!"
+ },
+ "WDhruDqb5nM": {
+  "status": "OK",
+  "seconds": 322,
+  "views": 421444,
+  "channel": "Cloudflare Developers",
+  "title": "Cloudflare Workers Explained"
+ },
+ "XdGD5WvTs04": {
+  "status": "OK",
+  "seconds": 495,
+  "views": 5404,
+  "channel": "Cloudflare Developers",
+  "title": "Cloudflare Workers in Action"
+ },
+ "LXv5H8B-h5E": {
+  "status": "OK",
+  "seconds": 294,
+  "views": 5303,
+  "channel": "Annie Sexton",
+  "title": "What the heck is a V8 isolate?"
+ },
+ "CQxx8Zz5FeE": {
+  "status": "OK",
+  "seconds": 397,
+  "views": 4246,
+  "channel": "Redhwan Nacef",
+  "title": "How Cloudflare Workers Achieve 0ms Cold Starts"
+ },
+ "yOP5-3_WFus": {
+  "status": "OK",
+  "seconds": 494,
+  "views": 617126,
+  "channel": "Fireship",
+  "title": "Is \"edge\" computing really faster?"
+ },
+ "_dtyYDwHAIc": {
+  "status": "OK",
+  "seconds": 725,
+  "views": 56139,
+  "channel": "Ben Holmes",
+  "title": "Why you SHOULD deploy to the edge"
+ },
+ "-76ljASKBw4": {
+  "status": "OK",
+  "seconds": 591,
+  "views": 5929,
+  "channel": "TomDoesTech",
+  "title": "CloudFlare Workers are Easier than I Expected"
+ },
+ "pESO6SU1m6Q": {
+  "status": "OK",
+  "seconds": 480,
+  "views": 15112,
+  "channel": "Web Dev Cody",
+  "title": "The easiest way to deploy cloudflare workers"
+ },
+ "2BfZO_LT6jA": {
+  "status": "OK",
+  "seconds": 996,
+  "views": 85054,
+  "channel": "技术爬爬虾  TechShrimp",
+  "title": "cloudflare worker是什么？零基础教程，代码详解，本地开发环境，cloudflare浑身都是宝"
+ },
+ "26NzILA4NIY": {
+  "status": "OK",
+  "seconds": 209,
+  "views": 3214,
+  "channel": "Cloudflare Developers",
+  "title": "How to use Local Explorer for local development"
+ },
+ "bNJtfFfW6tE": {
+  "status": "OK",
+  "seconds": 685,
+  "views": 53658,
+  "channel": "backpine labs",
+  "title": "Deploy to Cloudflare Workers & Pages in 10 minutes - Complete overview with a Database & Domain"
+ },
+ "IXpvUD5SDzA": {
+  "status": "OK",
+  "seconds": 391,
+  "views": 230264,
+  "channel": "Craylor",
+  "title": "5 Things to Know BEFORE Using Cloudflare!"
+ },
+ "dhVF7uTieAc": {
+  "status": "OK",
+  "seconds": 1691,
+  "views": 37444,
+  "channel": "Hamed Bahram",
+  "title": "Build a Simple API with Cloudflare Workers"
+ },
+ "cuEtnrL9-H0": {
+  "status": "OK",
+  "seconds": 395,
+  "views": 1421582,
+  "channel": "Web Dev Simplified",
+  "title": "Learn Fetch API In 6 Minutes"
+ },
+ "_NbezLW09e4": {
+  "status": "OK",
+  "seconds": 307,
+  "views": 23934,
+  "channel": "The Git Guild",
+  "title": "How To Easily Build and Deploy an API in 5 Minutes w/(Hono + CF Workers)"
+ },
+ "sYZW8TK2IV4": {
+  "status": "OK",
+  "seconds": 826,
+  "views": 49742,
+  "channel": "Syntax",
+  "title": "You Should Use Hono in your Next Project"
+ },
+ "QcXmGQqtUn0": {
+  "status": "OK",
+  "seconds": 727,
+  "views": 14362,
+  "channel": "Joel Codes",
+  "title": "⛅ Making API Calls From a Cloudflare Worker #serverless (lesson 3)"
+ },
+ "egBdW6vBIhM": {
+  "status": "OK",
+  "seconds": 736,
+  "views": 14492,
+  "channel": "Cloudflare Developers",
+  "title": "Build a Comments API with Cloudflare D1, Cloudflare's Native Serverless Database"
+ },
+ "FH5-m0aiO5g": {
+  "status": "OK",
+  "seconds": 805,
+  "views": 75196,
+  "channel": "Cloudflare Developers",
+  "title": "The Cloudflare Stack"
+ },
+ "ywIZmfMk138": {
+  "status": "OK",
+  "seconds": 643,
+  "views": 2872,
+  "channel": "Cloudflare Developers",
+  "title": "R2 - Accessing your bucket from Cloudflare Workers"
+ },
+ "k4UXEfZf3sc": {
+  "status": "OK",
+  "seconds": 568,
+  "views": 99418,
+  "channel": "Cloudflare Developers",
+  "title": "Durable Objects Finally Make Sense"
+ },
+ "8VObQc6d3JQ": {
+  "status": "OK",
+  "seconds": 556,
+  "views": 1005,
+  "channel": "CloudTruth",
+  "title": "Manage Cloudflare Workers Secrets and Parameters"
+ },
+ "m3uhFpGOTB8": {
+  "status": "OK",
+  "seconds": 1771,
+  "views": 8545,
+  "channel": "Cloudflare Developers",
+  "title": "Building serverless applications with Cloudflare Workers' Cron Job Scheduler and Key Value Store"
+ },
+ "489fB42i_zA": {
+  "status": "OK",
+  "seconds": 82,
+  "views": 2144,
+  "channel": "Cloudflare Developers",
+  "title": "Automate Bluesky Posts using Cloudflare Workers, Cron Triggers, and the Bluesky API!"
+ },
+ "JDj724eUx6o": {
+  "status": "OK",
+  "seconds": 375,
+  "views": 886,
+  "channel": "Cloudflare Developers",
+  "title": "Automate AI-Generated Posts to Bluesky with Cloudflare Workers, Cron Triggers, and the Bluesky API"
+ },
+ "v952m13p-b4": {
+  "status": "OK",
+  "seconds": 766,
+  "views": 271309,
+  "channel": "Akamai Developers",
+  "title": "Cron Jobs For Beginners | Linux Task Scheduling"
+ },
+ "wtLx8KqASEs": {
+  "status": "OK",
+  "seconds": 351,
+  "views": 40717,
+  "channel": "Carried Thoughts",
+  "title": "How to write Cron expression | Cron expression tutorial | Cron Job | Cron schedule"
+ },
+ "_qeFL_kKnpM": {
+  "status": "OK",
+  "seconds": 96,
+  "views": 512,
+  "channel": "Sagar S (Vishal)",
+  "title": "Cronjob in specific timezone in Centos - CRON_TZ variable"
+ },
+ "nhkpOK3NfW0": {
+  "status": "OK",
+  "seconds": 1131,
+  "views": 8996,
+  "channel": "Steve Griffith - Prof3ssorSt3v3",
+  "title": "Service Workers - waitUntil, skipWaiting, and claim methods"
+ },
+ "2yUnY61zdAk": {
+  "status": "OK",
+  "seconds": 444,
+  "views": 21697,
+  "channel": "CodeOpinion",
+  "title": "Avoiding long running HTTP API requests."
+ },
+ "NByH-cau97A": {
+  "status": "OK",
+  "seconds": 268,
+  "views": 937,
+  "channel": "CodeLucky",
+  "title": "Retry Strategies: Exponential Backoff & Jitter Explained"
+ },
+ "slS4RBV0SBk": {
+  "status": "OK",
+  "seconds": 455,
+  "views": 8352,
+  "channel": "Cloudflare Developers",
+  "title": "Cloudflare Workflows: The Newest Developer Platform Primitive at Cloudflare"
+ },
+ "SFWdpL3--rM": {
+  "status": "OK",
+  "seconds": 333,
+  "views": 2219,
+  "channel": "Raymond Camden",
+  "title": "Debugging Cloudflare Workers with Logs"
+ },
+ "Y86vLbcZq28": {
+  "status": "OK",
+  "seconds": 239,
+  "views": 1941,
+  "channel": "Cloudflare Developers",
+  "title": "Major Update in Observability for Cloudflare Workers"
+ },
+ "gNs-1WjlImU": {
+  "status": "OK",
+  "seconds": 376,
+  "views": 344,
+  "channel": "LearnwithDevOpsEngineer",
+  "title": "Your Cron Job Works Manually But Fails in Linux? Here’s the Fix 🔥"
+ },
+ "LUxkljTazgE": {
+  "status": "OK",
+  "seconds": 697,
+  "views": 8438,
+  "channel": "backpine labs",
+  "title": "When to use Eventually-Consistent caching: Cloudflare KV"
+ },
+ "5dkzFrJ044o": {
+  "status": "OK",
+  "seconds": 792,
+  "views": 15234,
+  "channel": "Joel Codes",
+  "title": "⛅ Key-Value Storage With Cloudflare Workers KV #serverless (lesson 4)"
+ },
+ "8b1VS-5ZZ3M": {
+  "status": "OK",
+  "seconds": 1451,
+  "views": 534,
+  "channel": "Dwain Browne",
+  "title": "Cut Your Database Costs with Cloudflare KV"
+ },
+ "Frqy7jqnjZs": {
+  "status": "OK",
+  "seconds": 110,
+  "views": 8797,
+  "channel": "Changelog",
+  "title": "Cloudflare KV vs Durable Objects (Jon Kuperman)"
+ },
+ "oZLxF5NgvPc": {
+  "status": "OK",
+  "seconds": 1442,
+  "views": 10388,
+  "channel": "Andrey Fadeev",
+  "title": "Сloudflare D1 - everything you need to know (API, local development, testing, migrations)"
+ },
+ "u-fyInlnt20": {
+  "status": "OK",
+  "seconds": 554,
+  "views": 14085,
+  "channel": "backpine labs",
+  "title": "Streamlining Schema Management with Drizzle ORM & Cloudflare D1"
+ },
+ "OZC6h3_k2AY": {
+  "status": "OK",
+  "seconds": 973,
+  "views": 3041,
+  "channel": "工程師Tim",
+  "title": "真的不用服务器！用Cloudflare Workers+D1轻松搭建网站！"
+ },
+ "d-5idxaDD4Q": {
+  "status": "OK",
+  "seconds": 1882,
+  "views": 5722,
+  "channel": "Mehul Mohan",
+  "title": "SQL inside Cloudflare - Deep dive into tech"
+ },
+ "27GX2tvQ1Ds": {
+  "status": "OK",
+  "seconds": 414,
+  "views": 7183,
+  "channel": "Cloudflare Developers",
+  "title": "What are Durable Objects? | Build a Video Call App Part 2"
+ },
+ "qF2PuYnBahw": {
+  "status": "OK",
+  "seconds": 753,
+  "views": 69600,
+  "channel": "backpine labs",
+  "title": "This fundamentally changed the way I build full-stack applications - Durable Objects"
+ },
+ "zDo3qbikeLo": {
+  "status": "OK",
+  "seconds": 968,
+  "views": 6760,
+  "channel": "James Eastham",
+  "title": "Building Real-Time Applications with Cloudflare Durable Objects"
+ },
+ "h7sXGgQDBHA": {
+  "status": "OK",
+  "seconds": 1616,
+  "views": 1589,
+  "channel": "webdecoded",
+  "title": "Build Cloudflare Queues - scaling out your app & deploying large batch processes"
+ },
+ "HXOpxNaKUzw": {
+  "status": "OK",
+  "seconds": 319,
+  "views": 7289,
+  "channel": "Cloudflare Developers",
+  "title": "How to Build Event-Driven Applications: Cloudflare Queues"
+ },
+ "ZDv4iYaLbpI": {
+  "status": "OK",
+  "seconds": 309,
+  "views": 502114,
+  "channel": "Cloudflare Developers",
+  "title": "Stop Wasting Money on AI APIs: Use Cloudflare Queues"
+ },
+ "JzjUgBxw5UQ": {
+  "status": "OK",
+  "seconds": 586,
+  "views": 8210,
+  "channel": "backpine labs",
+  "title": "I think most full-stack services overlook Message Queues"
+ },
+ "SesEYHGhlLQ": {
+  "status": "OK",
+  "seconds": 588,
+  "views": 16461,
+  "channel": "CodeOpinion",
+  "title": "Handling Failures in Message Driven Architecture"
+ }
+}

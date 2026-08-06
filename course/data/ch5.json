@@ -1,0 +1,294 @@
+{
+  "chapter": "CH5",
+  "title": "CD：自動部署與審核閘門",
+  "units": [
+    {
+      "id": "ch5-u1",
+      "name": "自動部署靜態網站：從 git push 到線上網址",
+      "type": "capability",
+      "assessment": "拿一個純靜態專案（Hugo、Astro、Vite build 出來的 dist 都行），寫一支 workflow：push 到 main 就自動 build 並部署到 Cloudflare Pages 或 GitHub Pages。接著做三件事驗證：一、改一行文字後 push，不碰任何後台，兩分鐘內用瀏覽器無痕視窗打開線上網址看到新內容；二、在 Actions 頁面找到那次 run，確認 build 步驟真的執行過而不是拿舊快取；三、故意讓 build 指令失敗，確認線上網站維持舊版沒被蓋掉。三項都成立才算會了。",
+      "tight": [
+        "把 build 產物 commit 進 repo，結果 CI 產出的和 repo 裡的版本長期不一致",
+        "部署憑證直接寫在 workflow YAML 裡，忘了它會跟著 repo 一起公開",
+        "Pages 專案同時開著 Git 整合又跑 Actions 部署，兩條路互相覆蓋、誰贏看運氣",
+        "base path 沒設好，本機看得到樣式、線上 CSS 全部 404"
+      ],
+      "weak": [
+        "寫出一支 push 即部署的 workflow，並知道 build 和 deploy 該拆成兩個 job",
+        "分辨 Cloudflare Pages 的 Git 整合部署與 GitHub Actions 部署，能說明何時該用哪一種",
+        "用 Artifacts 把 build 產物在 job 之間傳遞，而不是重複 build",
+        "在部署失敗時看懂 log，判斷是 build 壞了還是憑證壞了"
+      ],
+      "lesson": {
+        "title": "Deploy to Cloudflare pages from Github actions",
+        "channel": "Ana's Dev Scribbles",
+        "url": "https://www.youtube.com/watch?v=t068JaUiuj4",
+        "duration": "12:02",
+        "why": "全片就在做這一章要你會的事：用 GitHub Actions 而非後台點按鈕，把靜態站推上 Cloudflare Pages，YAML 逐行講解、憑證怎麼放也交代清楚。12 分鐘剛好夠跟著打完一次。"
+      },
+      "drills": [
+        {
+          "name": "先看官方最省事的那條路：Pages 直連 Git",
+          "kind": "demo",
+          "target": "Cloudflare Pages、GitHub Actions",
+          "dose": "把同一個 repo 用 Pages 的 Git 整合再接一次，親眼比較它和自寫 workflow 的差別在哪",
+          "title": "Deploying from a Cloudflare Pages app from a GitHub repository",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=O4jV8Zz2w9I",
+          "duration": "3:26"
+        },
+        {
+          "name": "換一個平台再做一次：GitHub Pages 加自訂網域",
+          "kind": "demo",
+          "target": "GitHub Actions、Workflow YAML、Artifacts",
+          "dose": "把你的靜態站改部署到 GitHub Pages，並綁上一個自訂網域，確認 HTTPS 憑證自動發下來",
+          "title": "Deploy Hugo Blog to Github Pages via Github Actions w/ a Custom Domain",
+          "channel": "david hwang",
+          "url": "https://www.youtube.com/watch?v=_QSr2_pxIJs",
+          "duration": "13:49"
+        },
+        {
+          "name": "退一步看全貌：CD 到底在自動化什麼",
+          "kind": "deep",
+          "target": "GitHub Actions、Workflow 觸發事件、Job 與 Step",
+          "dose": "把你剛寫的 workflow 對照影片的 pipeline 階段圖，標出你目前缺了哪幾段",
+          "title": "CI/CD Explained: The DevOps Skill That Makes You 10x More Valuable",
+          "channel": "TechWorld with Nana",
+          "url": "https://www.youtube.com/watch?v=AknbizcLq4w",
+          "duration": "21:07"
+        },
+        {
+          "name": "選錯平台的代價：兩家免費額度與限制對照",
+          "kind": "pitfall",
+          "target": "Cloudflare Pages、Workers 免費額度",
+          "dose": "列出你的專案在建置次數、檔案大小、頻寬三項上的實際需求，再決定要長期待在哪一家",
+          "title": "Best free web hosting? Cloudflare vs. GitHub",
+          "channel": "Craylor",
+          "url": "https://www.youtube.com/watch?v=cTJJkfCsTs4",
+          "duration": "8:35"
+        }
+      ]
+    },
+    {
+      "id": "ch5-u2",
+      "name": "Environments 與必要審核者：讓機器停下來等人點頭",
+      "type": "capability",
+      "assessment": "在 repo 建立 staging 與 production 兩個 Environment，production 加上「Required reviewers」指定你自己，並把部署 job 的 environment 指向它。然後推一次 code，觀察三件事：一、Actions 頁面上部署 job 顯示為 Waiting 而不是直接跑完；二、你收到審核通知，點 Approve 之後 job 才開始執行；三、把同一支 workflow 的 environment 改成 staging 再推一次，確認它一路綠燈不停。做完你要能說出 Environment secrets 和 repository secrets 的取用範圍差在哪。",
+      "tight": [
+        "以為 Environment 只是個標籤，忘了 secrets 是綁在 Environment 上、job 沒指定就讀不到",
+        "審核者設成自己一個人，PR 作者也是自己，等於閘門形同虛設",
+        "Wait timer 和 Required reviewers 混用，結果計時歸零後自動放行而沒人真的看過",
+        "只保護了 Environment 卻沒保護分支，別人繞過 PR 直推 main 一樣會觸發部署"
+      ],
+      "weak": [
+        "建立多個 Environment 並把不同階段的 secrets 隔離開",
+        "設定 Required reviewers、Wait timer 與部署分支限制，讓 production 只能從特定分支部署",
+        "把一支 workflow 拆成 build → staging → production 的串接，前一關過了才進下一關",
+        "在 Actions UI 上看懂某次部署卡在誰身上、等了多久"
+      ],
+      "lesson": {
+        "title": "GitHub Actions: Approvals, Environments and Visualization DEEP DIVE",
+        "channel": "CoderDave",
+        "url": "https://www.youtube.com/watch?v=w_37LDOy4sI",
+        "duration": "13:43",
+        "why": "少數把 Environments、必要審核者、部署分支限制和部署視覺化一次講完的深潛，而且是實際點給你看整個等待與批准流程，不是念文件。"
+      },
+      "drills": [
+        {
+          "name": "動手建第一個 Environment",
+          "kind": "demo",
+          "target": "GitHub Environments、GitHub Secrets",
+          "dose": "建立 staging 與 production 兩個 Environment，各放一個同名但不同值的 secret，用 echo 驗證 job 讀到的是哪一個",
+          "title": "GitHub Actions -  Getting Started With Environments",
+          "channel": "Mickey Gousset",
+          "url": "https://www.youtube.com/watch?v=5XfgT9A9PHw",
+          "duration": "12:25"
+        },
+        {
+          "name": "把多階段部署串成一條線",
+          "kind": "demo",
+          "target": "GitHub Environments、Job 與 Step、Workflow YAML",
+          "dose": "用 needs 把 build、deploy-staging、deploy-production 串起來，並讓最後一關需要人工批准",
+          "title": "Multi-stage deployments with GitHub Actions",
+          "channel": "Hello World",
+          "url": "https://www.youtube.com/watch?v=sVl6De94evo",
+          "duration": "8:28"
+        },
+        {
+          "name": "閘門不只有人：自動化的部署保護規則",
+          "kind": "deep",
+          "target": "GitHub Environments、Workflow 觸發事件",
+          "dose": "看完後在腦中設計一條屬於你專案的自動閘門條件，例如錯誤率超標就擋下部署",
+          "title": "Introduction to Deployment Protection Rules",
+          "channel": "GitHub",
+          "url": "https://www.youtube.com/watch?v=10J40Euwu7I",
+          "duration": "8:15"
+        },
+        {
+          "name": "閘門是怎麼被繞過去的",
+          "kind": "pitfall",
+          "target": "GITHUB_TOKEN 權限、Pull Request、GitHub Actions",
+          "dose": "回頭檢查自己的 repo：分支保護有沒有勾選對 Actions 也生效、GITHUB_TOKEN 能不能自己合併 PR",
+          "title": "CI/CD Series | Episode 2 | Bypassing Branch Protections with Github Actions",
+          "channel": "Halborn",
+          "url": "https://www.youtube.com/watch?v=g9wjfWutOuU",
+          "duration": "19:32"
+        }
+      ]
+    },
+    {
+      "id": "ch5-u3",
+      "name": "OIDC 短期憑證：不要再把長期金鑰放進 Secrets",
+      "type": "capability",
+      "assessment": "挑一個雲（AWS、Azure、GCP 任一）把長期金鑰換掉：在該雲建立信任 GitHub OIDC provider 的角色，信任條件的 sub 要綁到你的 repo 與特定分支或 Environment，workflow 加上 permissions 的 id-token: write，然後刪光原本的 access key secrets。驗證方式：一、workflow 仍能部署成功；二、把信任條件的 repo 名改成別的字串，重跑後必須失敗；三、在 job 裡印出 token 的有效期，確認是分鐘級而不是永久。第二項若照樣成功，代表你的信任條件寫得太鬆，要重寫。",
+      "tight": [
+        "忘了在 workflow 加 permissions 的 id-token: write，token 根本沒被發出來",
+        "雲端信任條件只比對 repo 擁有者就放行，等於任何一個同 org 的 repo 都能拿到你的權限",
+        "sub 條件用了萬用字元 ref:refs/heads/*，PR 分支或 fork 也能取得部署權",
+        "換成 OIDC 後沒回頭刪掉舊的長期金鑰，等於多開了一扇門而不是換鎖"
+      ],
+      "weak": [
+        "說得出 OIDC 在 CI 裡解決的是什麼問題：用一次性身分證明換取短期憑證，而不是保管長期密碼",
+        "在雲端建立 identity provider 與角色，並寫出綁死 repo、分支、Environment 的信任條件",
+        "把既有 workflow 從 access key 改寫成 OIDC，並確認舊 secrets 已刪除",
+        "看懂失敗訊息裡的 sub 與 audience，判斷是信任條件不符還是 permissions 沒開"
+      ],
+      "lesson": {
+        "title": "Securely deploy to AWS with GitHub Actions and OIDC",
+        "channel": "GitHub",
+        "url": "https://www.youtube.com/watch?v=Io5UFJlEJKc",
+        "duration": "17:14",
+        "why": "GitHub 官方頻道少數完整示範 OIDC 的一支，從為什麼不該存長期金鑰講到雲端信任關係怎麼建、workflow 該加哪一行 permissions，順序正好是你實作時的順序。"
+      },
+      "drills": [
+        {
+          "name": "兩分半鐘先抓到概念",
+          "kind": "demo",
+          "target": "OIDC 短期憑證、GitHub Secrets",
+          "dose": "看完後用自己的話寫三句話，解釋這支 token 是誰發的、誰驗的、有效多久",
+          "title": "Passwordless deployments with GitHub Actions & OpenID Connect",
+          "channel": "GitHub",
+          "url": "https://www.youtube.com/watch?v=JOo6OaOnsIs",
+          "duration": "2:27"
+        },
+        {
+          "name": "AWS 實作：把 access key 徹底刪掉",
+          "kind": "demo",
+          "target": "OIDC 短期憑證、Workflow YAML、GitHub Secrets",
+          "dose": "跟著建一個 IAM role 的信任政策，把 sub 綁到你的 repo 與 main 分支，然後刪掉舊的 AWS secrets 重跑一次",
+          "title": "Authenticate GitHub Actions with AWS Using OIDC — No Secrets Needed",
+          "channel": "Integrations Ninjas",
+          "url": "https://www.youtube.com/watch?v=Sdzd4N6L5Hg",
+          "duration": "17:29"
+        },
+        {
+          "name": "Azure 版本：federated credentials 怎麼填",
+          "kind": "demo",
+          "target": "OIDC 短期憑證、GitHub Environments",
+          "dose": "對照影片的 federated credential 設定畫面，找出 Entity type 選 Environment 和選 Branch 差在哪",
+          "title": "GitHub Azure AD OIDC Authentication",
+          "channel": "John Savill's Technical Training",
+          "url": "https://www.youtube.com/watch?v=XkhkkLBkAT4",
+          "duration": "22:13"
+        },
+        {
+          "name": "GCP 版本：Workload Identity Federation 的映射邏輯",
+          "kind": "deep",
+          "target": "OIDC 短期憑證、Workflow YAML",
+          "dose": "把影片裡的 attribute mapping 與 attribute condition 抄下來，逐項對應到 GitHub 發出的 claim",
+          "title": "How to use Github Actions with Google's Workload Identity Federation",
+          "channel": "Google Cloud Tech",
+          "url": "https://www.youtube.com/watch?v=ZgVhU5qvK1M",
+          "duration": "11:33"
+        },
+        {
+          "name": "為什麼長期 Secrets 這麼危險（資安會議實錄）",
+          "kind": "pitfall",
+          "target": "GitHub Secrets、OIDC 短期憑證、Runner",
+          "dose": "檢查自己所有 repo 的 secrets 清單，列出哪些是長期憑證、哪些可以改成 OIDC，排出替換順序",
+          "title": "Not So Secret: The Hidden Risks of GitHub Actions Secrets",
+          "channel": "fwd:cloudsec",
+          "url": "https://www.youtube.com/watch?v=k3DBur7iEHM",
+          "duration": "21:47"
+        }
+      ]
+    },
+    {
+      "id": "ch5-u4",
+      "name": "GITHUB_TOKEN 權限最小化與第三方 Action 的供應鏈風險",
+      "type": "capability",
+      "assessment": "拿你現有的任一支 workflow 做三件事並各自驗證：一、在最上層加 permissions: contents: read，重跑一次，若某個 job 因此失敗，只在那個 job 上補回它真正需要的權限（例如 pull-requests: write），最後 repo 裡不該再有任何 job 擁有 write-all；二、把所有第三方 action 的 uses 從 @v4 這種 tag 改成 40 碼 commit SHA，並在後面加註解寫上原本的版本；三、在組織或 repo 設定裡打開「只允許特定 action」的政策，重跑確認沒被擋下。三項都通過，代表你的 workflow 已經不會因為別人的 repo 被入侵而漏掉 token。",
+      "tight": [
+        "整個 repo 沿用預設的寬鬆 GITHUB_TOKEN 權限，一支 lint job 卻能改 code、開 release",
+        "第三方 action 只釘 tag，而 tag 是可以被作者悄悄移到別的 commit 上的",
+        "在 run 區塊裡直接內插 PR 標題或 issue 內容，等於把外部輸入送進 shell 執行",
+        "用 pull_request_target 觸發卻又 checkout PR 的程式碼，把 secrets 交到陌生人手上"
+      ],
+      "weak": [
+        "在 workflow 與 job 兩層設定 permissions，做到預設拒絕、按需開放",
+        "把第三方 action 釘到 commit SHA，並用 Dependabot 讓它有人幫你升級",
+        "認得供應鏈攻擊的三種入口：被竄改的 tag、被盜的維護者帳號、被注入的輸入字串",
+        "用環境變數承接不可信輸入，避免在 run 區塊裡直接做字串內插"
+      ],
+      "lesson": {
+        "title": "GitHub Actions: Limit workflow runs & Control permissions for GITHUB_TOKEN",
+        "channel": "GitHub",
+        "url": "https://www.youtube.com/watch?v=JMHs5lYpvAM",
+        "duration": "12:07",
+        "why": "官方直接示範 permissions 區塊怎麼寫、預設值怎麼改成唯讀，同時講到怎麼限制哪些 workflow 能跑，正好是最小權限的兩個施力點。"
+      },
+      "drills": [
+        {
+          "name": "先搞懂 GITHUB_TOKEN 到底是什麼",
+          "kind": "demo",
+          "target": "GITHUB_TOKEN 權限、Job 與 Step",
+          "dose": "在一支測試 workflow 裡把 permissions 設成 contents: read，再試著用 gh CLI 開一個 issue，親眼看它被拒絕",
+          "title": "GitHub Actions: GITHUB_TOKEN Explained | How it works, Change Permissions, Customizations",
+          "channel": "CoderDave",
+          "url": "https://www.youtube.com/watch?v=jEK07KPEjnY",
+          "duration": "6:09"
+        },
+        {
+          "name": "檢查你有沒有中招：tj-actions 事件的排查法",
+          "kind": "demo",
+          "target": "Marketplace Action、GitHub Secrets",
+          "dose": "在所有 repo 搜尋 uses: 出現過的第三方 action，列一份清單並標出哪些還在用 tag",
+          "title": "How to Detect Vulnerable GitHub Actions (like tj-actions/changed-files)",
+          "channel": "Endor Labs",
+          "url": "https://www.youtube.com/watch?v=me2TAKbgVTY",
+          "duration": "1:28"
+        },
+        {
+          "name": "一個 tag 被移動，77 個版本全遭殃",
+          "kind": "pitfall",
+          "target": "Marketplace Action、GitHub Secrets、Runner",
+          "dose": "把你 workflow 裡至少一個第三方 action 改成 commit SHA，並在註解裡寫上對應版本號",
+          "title": "76/77 Trivy Releases Poisoned. How 1 Tag Redirect Stole CI/CD Secrets",
+          "channel": "Phoenix Security",
+          "url": "https://www.youtube.com/watch?v=--tjLvfg_r0",
+          "duration": "8:16"
+        },
+        {
+          "name": "把外部輸入當成敵人：shell 注入實例",
+          "kind": "pitfall",
+          "target": "Workflow YAML、Workflow 觸發事件",
+          "dose": "找出你 workflow 裡任何直接內插 github.event 欄位的地方，改成先塞進 env 再引用",
+          "title": "avoiding shell injection in github actions (intermediate) anthony explains #479",
+          "channel": "anthonywritescode",
+          "url": "https://www.youtube.com/watch?v=7w0Ns8C1shQ",
+          "duration": "4:18"
+        },
+        {
+          "name": "整套資安心智模型（官方 Universe 議程）",
+          "kind": "deep",
+          "target": "GITHUB_TOKEN 權限、Marketplace Action、Workflow 觸發事件",
+          "dose": "照影片的威脅清單，替自己最重要的一支 workflow 寫一份三行風險筆記：誰能觸發、能拿到什麼、最壞會怎樣",
+          "title": "Adopt a Security Mindset with GitHub Actions - Universe 2022",
+          "channel": "GitHub",
+          "url": "https://www.youtube.com/watch?v=ajuaFlUCwVk",
+          "duration": "15:03"
+        }
+      ]
+    }
+  ]
+}

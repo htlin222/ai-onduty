@@ -1,0 +1,294 @@
+{
+  "chapter": "CH7",
+  "title": "Cloudflare Workers 入門",
+  "units": [
+    {
+      "id": "ch7-u1",
+      "name": "Workers 是什麼：邊緣執行，以及它跟 Node.js 的差別",
+      "type": "capability",
+      "assessment": "在 Cloudflare 儀表板建一個 Worker，把回傳內容改成 JSON.stringify(request.cf)，部署後分別用家用網路與手機行動網路各打一次，比對回應裡的 colo 欄位是不是不同機房代號。接著在同一支 Worker 最上面加一行 import fs from 'node:fs'，再部署一次，觀察它到底是報錯還是要你開 nodejs_compat。你能講清楚「colo 為什麼會變」與「fs 為什麼不是預設就有」這兩件事，就代表你抓到了邊緣執行與 Node.js runtime 的差別，而不是把 Workers 當成另一台便宜的 VPS。",
+      "tight": [
+        "以為 Workers 就是「跑在雲端的 Node.js」，直接照搬 fs、path、net 這類原生模組",
+        "以為 edge 一定比較快，忘了資料庫還在單一區域，反而每次請求都繞遠路",
+        "把長時間運算塞進 Worker，撞上 CPU time 上限才發現它不是通用運算環境",
+        "沒注意免費額度是按每日請求數與 CPU 時間計算，把它當無限免費主機用"
+      ],
+      "weak": [
+        "能用自己的話說明 V8 isolate 與容器／VM 的差別，以及 0ms 冷啟動是怎麼來的",
+        "能判斷一個需求該放 Workers、還是該放傳統伺服器或 GitHub Actions",
+        "能看懂 request.cf 帶回來的地理與機房資訊，知道自己的程式碼跑在哪",
+        "能估算一個排程或 API 在 Workers 免費額度下大概撐不撐得住"
+      ],
+      "lesson": {
+        "title": "Cloudflare Workers Explained",
+        "channel": "Cloudflare Developers",
+        "url": "https://www.youtube.com/watch?v=WDhruDqb5nM",
+        "duration": "5:23",
+        "why": "官方頻道一個月內剛發布、42 萬次觀看的最新入門，五分鐘把「程式碼跑在全球邊緣節點」這件事講完，沒有版本飄移問題，是這一章最安全的起點。"
+      },
+      "drills": [
+        {
+          "name": "邊做邊看：Workers 實際長什麼樣",
+          "kind": "demo",
+          "target": "Cloudflare Workers、fetch handler",
+          "dose": "跟著在儀表板開一支 Worker，把回傳字串改成 request.cf 的內容並存檔",
+          "title": "Cloudflare Workers in Action",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=XdGD5WvTs04",
+          "duration": "8:16"
+        },
+        {
+          "name": "為什麼不是容器：V8 isolate 的核心觀念",
+          "kind": "deep",
+          "target": "Cloudflare Workers",
+          "dose": "寫三句話，說明 isolate 跟 Docker 容器在啟動成本與隔離程度上差在哪",
+          "title": "What the heck is a V8 isolate?",
+          "channel": "Annie Sexton",
+          "url": "https://www.youtube.com/watch?v=LXv5H8B-h5E",
+          "duration": "4:54"
+        },
+        {
+          "name": "0ms 冷啟動是怎麼做到的",
+          "kind": "deep",
+          "target": "Cloudflare Workers",
+          "dose": "對你自己的 Worker 連續打十次請求，記錄首次與後續的回應時間差",
+          "title": "How Cloudflare Workers Achieve 0ms Cold Starts",
+          "channel": "Redhwan Nacef",
+          "url": "https://www.youtube.com/watch?v=CQxx8Zz5FeE",
+          "duration": "6:38"
+        },
+        {
+          "name": "潑冷水：edge 真的比較快嗎",
+          "kind": "pitfall",
+          "target": "Cloudflare Workers",
+          "dose": "列出你手上一個服務的資料來源在哪個區域，判斷放到邊緣會變快還是變慢",
+          "title": "Is \"edge\" computing really faster?",
+          "channel": "Fireship",
+          "url": "https://www.youtube.com/watch?v=yOP5-3_WFus",
+          "duration": "8:14"
+        },
+        {
+          "name": "反面辯護：什麼情況值得上邊緣",
+          "kind": "pitfall",
+          "target": "Cloudflare Workers、Cloudflare Pages",
+          "dose": "從自己的專案挑一個端點，寫下它適合或不適合搬上邊緣的理由",
+          "title": "Why you SHOULD deploy to the edge",
+          "channel": "Ben Holmes",
+          "url": "https://www.youtube.com/watch?v=_dtyYDwHAIc",
+          "duration": "12:06"
+        }
+      ]
+    },
+    {
+      "id": "ch7-u2",
+      "name": "wrangler：建立專案、本機開發、部署上線",
+      "type": "capability",
+      "assessment": "跑 npm create cloudflare@latest -- my-worker 建一個新專案，先用 npx wrangler dev 在本機起服務，打 http://localhost:8787 看到回應；接著故意在程式裡丟一個語法錯誤，確認 wrangler dev 有熱重載並在終端機報錯。修好後跑 npx wrangler deploy，把它給你的 workers.dev 網址貼到瀏覽器，確認線上回傳跟本機一致。最後跑 npx wrangler versions list 或到儀表板，確認你剛剛那次部署真的留下一筆紀錄——本機通、線上通、有紀錄，這一關才算過。",
+      "tight": [
+        "照著舊教學打 wrangler publish，在 wrangler 4 已經改成 wrangler deploy",
+        "沒先 wrangler login（或設 CLOUDFLARE_API_TOKEN）就 deploy，卡在瀏覽器授權那一步",
+        "全域安裝的舊版 wrangler 蓋掉專案內的版本，出現 command not found 或指令對不上",
+        "以為 wrangler dev 連的是線上資源，其實預設是本機模擬，資料不會互通"
+      ],
+      "weak": [
+        "能從零建立一個 Workers 專案，並說出 package.json、wrangler 設定檔各自的角色",
+        "能用 wrangler dev 在本機反覆改程式、即時看到結果，不必每次都部署",
+        "能一行指令把 Worker 推上線並拿到可公開存取的 workers.dev 網址",
+        "看到舊影片的 wrangler 指令時，能自己對照官方文件換成現在的寫法"
+      ],
+      "lesson": {
+        "title": "CloudFlare Workers are Easier than I Expected",
+        "channel": "TomDoesTech",
+        "url": "https://www.youtube.com/watch?v=-76ljASKBw4",
+        "duration": "9:51",
+        "why": "TomDoesTech 是有實務背景的創作者，這支只有七個月新，用的是現行 wrangler 4 的 create／dev／deploy 流程，不會讓你學到已經被淘汰的 wrangler publish。"
+      },
+      "drills": [
+        {
+          "name": "最短路徑：一次把 Worker 推上線",
+          "kind": "demo",
+          "target": "wrangler、Cloudflare Workers",
+          "dose": "照著跑完一次 create → dev → deploy，把拿到的 workers.dev 網址存起來",
+          "title": "The easiest way to deploy cloudflare workers",
+          "channel": "Web Dev Cody",
+          "url": "https://www.youtube.com/watch?v=pESO6SU1m6Q",
+          "duration": "8:00"
+        },
+        {
+          "name": "中文補課：零基礎到本機開發環境",
+          "kind": "demo",
+          "target": "wrangler、Cloudflare Workers、fetch handler",
+          "dose": "跟著把本機開發環境架起來，並在終端機看到 wrangler dev 的即時輸出",
+          "title": "cloudflare worker是什么？零基础教程，代码详解，本地开发环境，cloudflare浑身都是宝",
+          "channel": "技术爬爬虾  TechShrimp",
+          "url": "https://www.youtube.com/watch?v=2BfZO_LT6jA",
+          "duration": "16:36"
+        },
+        {
+          "name": "本機開發的資料在哪裡：Local Explorer",
+          "kind": "deep",
+          "target": "wrangler、Workers KV、D1、Bindings",
+          "dose": "在 wrangler dev 期間打開 Local Explorer，找出本機模擬資料實際存放的位置",
+          "title": "How to use Local Explorer for local development",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=26NzILA4NIY",
+          "duration": "3:29"
+        },
+        {
+          "name": "完整走一遍：從專案到網域",
+          "kind": "deep",
+          "target": "wrangler、Cloudflare Pages、D1",
+          "dose": "對照影片列出你的專案還缺哪幾步才算「可以給別人用」",
+          "title": "Deploy to Cloudflare Workers & Pages in 10 minutes - Complete overview with a Database & Domain",
+          "channel": "backpine labs",
+          "url": "https://www.youtube.com/watch?v=bNJtfFfW6tE",
+          "duration": "11:26"
+        },
+        {
+          "name": "上手前先知道的五個坑",
+          "kind": "pitfall",
+          "target": "Cloudflare Workers、Workers 免費額度",
+          "dose": "把影片提到的每個雷點對照你自己的帳號設定檢查一遍",
+          "title": "5 Things to Know BEFORE Using Cloudflare!",
+          "channel": "Craylor",
+          "url": "https://www.youtube.com/watch?v=IXpvUD5SDzA",
+          "duration": "6:31"
+        }
+      ]
+    },
+    {
+      "id": "ch7-u3",
+      "name": "fetch handler：處理一個 HTTP 請求",
+      "type": "capability",
+      "assessment": "把你的 Worker 改成用 export default { async fetch(request, env, ctx) {...} }，並在裡面依 new URL(request.url).pathname 分流：/ 回純文字、/api 回 Response.json({ ok: true }) 並帶 content-type: application/json、其他路徑回 404。用 curl -i 分別打這三條路徑，確認狀態碼與 header 都符合預期。再加一條 /echo 只接受 POST，用 await request.json() 把 body 原樣回傳，並對它送一次 GET 確認你有正確回 405——四條路徑各自的輸出你都能事先預測，就代表 fetch handler 的心智模型建立起來了。",
+      "tight": [
+        "還在用五年前的 addEventListener('fetch', ...) 舊寫法，跟現在的 export default 模組語法混在一起",
+        "request.json() 或 request.text() 讀過一次就不能再讀，重複讀取拿到空值",
+        "忘記回傳 Response，或在非同步分支漏了 return，直接讓 Worker 丟 500",
+        "回 JSON 卻沒設 content-type，前端拿到字串還在猜為什麼 parse 不了"
+      ],
+      "weak": [
+        "能寫出一個依路徑與 HTTP method 分流的 fetch handler，不靠任何框架",
+        "能熟練操作 Web 標準的 Request／Response 物件：狀態碼、headers、body",
+        "能在 Worker 裡對外部 API 發 fetch，把結果加工後回傳給呼叫端",
+        "需要多路由時，能決定要不要引入 Hono 這類輕量框架，而不是硬刻 if-else"
+      ],
+      "lesson": {
+        "title": "Build a Simple API with Cloudflare Workers",
+        "channel": "Hamed Bahram",
+        "url": "https://www.youtube.com/watch?v=dhVF7uTieAc",
+        "duration": "28:12",
+        "why": "近半小時從空專案一路寫到可用的 API，完整示範 fetch handler 怎麼接 Request、分路由、回 Response，是這一章唯一從頭打字給你看的長篇實作。"
+      },
+      "drills": [
+        {
+          "name": "先把 Request/Response 物件摸熟",
+          "kind": "deep",
+          "target": "fetch handler",
+          "dose": "在瀏覽器 console 對任一 API 發一次 fetch，把 status、headers、json() 都印出來",
+          "title": "Learn Fetch API In 6 Minutes",
+          "channel": "Web Dev Simplified",
+          "url": "https://www.youtube.com/watch?v=cuEtnrL9-H0",
+          "duration": "6:35"
+        },
+        {
+          "name": "五分鐘做出一支可用的 API",
+          "kind": "demo",
+          "target": "fetch handler、wrangler、Cloudflare Workers",
+          "dose": "把自己的 Worker 改成 Hono，實作 GET / 與 GET /api/:id 兩條路由",
+          "title": "How To Easily Build and Deploy an API in 5 Minutes w/(Hono + CF Workers)",
+          "channel": "The Git Guild",
+          "url": "https://www.youtube.com/watch?v=_NbezLW09e4",
+          "duration": "5:07"
+        },
+        {
+          "name": "什麼時候該讓框架接手路由",
+          "kind": "deep",
+          "target": "fetch handler、Cloudflare Workers",
+          "dose": "比較你手刻的 if-else 路由與 Hono 版本，數一數少了幾行樣板碼",
+          "title": "You Should Use Hono in your Next Project",
+          "channel": "Syntax",
+          "url": "https://www.youtube.com/watch?v=sYZW8TK2IV4",
+          "duration": "13:47"
+        },
+        {
+          "name": "版本飄移現場：舊寫法長什麼樣",
+          "kind": "pitfall",
+          "target": "fetch handler、Cloudflare Workers",
+          "dose": "把影片裡的 addEventListener('fetch') 寫法，動手改寫成 export default 模組語法",
+          "title": "⛅ Making API Calls From a Cloudflare Worker #serverless (lesson 3)",
+          "channel": "Joel Codes",
+          "url": "https://www.youtube.com/watch?v=QcXmGQqtUn0",
+          "duration": "12:07"
+        }
+      ]
+    },
+    {
+      "id": "ch7-u4",
+      "name": "wrangler.jsonc 設定檔與 Bindings 的概念",
+      "type": "capability",
+      "assessment": "打開專案裡的 wrangler.jsonc，找出 name、main、compatibility_date 三個欄位，各自改一個字再跑 wrangler deploy，觀察哪一個會改變線上 Worker 的名稱與路徑。接著跑 wrangler kv namespace create MY_KV，把它吐出來的 id 貼進 wrangler.jsonc 的 kv_namespaces，在 fetch handler 裡用 env.MY_KV.put/get 寫一筆再讀出來。最後刻意把 binding 名稱拼錯一個字母重新部署，看它是在部署階段就擋下來、還是等到請求進來才丟 undefined——你能說出「binding 是設定檔給的物件，不是靠網路 URL 連過去」，這一關就過了。",
+      "tight": [
+        "只改了程式裡的 env.XXX 卻忘了在 wrangler.jsonc 同步宣告 binding，執行時拿到 undefined",
+        "把 API key 直接寫進 wrangler.jsonc 的 vars，跟著進版控外洩，該用 wrangler secret put",
+        "compatibility_date 沿用範本裡的舊日期，某些新 API 不啟用還以為是自己寫錯",
+        "分不清 wrangler.toml 與 wrangler.jsonc，照舊教學把欄位名稱抄到新格式裡"
+      ],
+      "weak": [
+        "能讀懂 wrangler.jsonc 每個主要欄位的作用，知道改哪裡會影響部署結果",
+        "能自己建立 KV／D1／R2 資源並正確接上 binding，在程式裡用 env 取用",
+        "能分清楚 vars（明文設定）與 secret（機密），把憑證放在正確的地方",
+        "看到 Bindings 就知道 Cloudflare 還有哪些服務可以接，為 CH8、CH9 的排程與狀態鋪路"
+      ],
+      "lesson": {
+        "title": "Build a Comments API with Cloudflare D1, Cloudflare's Native Serverless Database",
+        "channel": "Cloudflare Developers",
+        "url": "https://www.youtube.com/watch?v=egBdW6vBIhM",
+        "duration": "12:17",
+        "why": "官方影片完整走一次「建資源 → 在設定檔宣告 binding → 在程式裡用 env 取用」的循環，是理解 binding 最具體的一支；當時設定檔還是 wrangler.toml，欄位名稱與現在的 wrangler.jsonc 一致，只是格式從 TOML 換成 JSONC。"
+      },
+      "drills": [
+        {
+          "name": "全景圖：binding 能接上哪些東西",
+          "kind": "deep",
+          "target": "Bindings、Workers KV、D1、Durable Objects、Queues",
+          "dose": "列出你這學期的自動化專案最可能會用到的兩個 binding，並說明理由",
+          "title": "The Cloudflare Stack",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=FH5-m0aiO5g",
+          "duration": "13:26"
+        },
+        {
+          "name": "動手接一個 binding：R2 儲存桶",
+          "kind": "demo",
+          "target": "Bindings、wrangler、fetch handler",
+          "dose": "建一個 R2 bucket、在設定檔宣告 binding，然後用 Worker 寫入並讀回一個檔案",
+          "title": "R2 - Accessing your bucket from Cloudflare Workers",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=ywIZmfMk138",
+          "duration": "10:43"
+        },
+        {
+          "name": "進階預告：有狀態的 binding",
+          "kind": "deep",
+          "target": "Durable Objects、Bindings",
+          "dose": "寫下一個你目前的需求，判斷它需要 KV 的最終一致，還是 Durable Objects 的強一致",
+          "title": "Durable Objects Finally Make Sense",
+          "channel": "Cloudflare Developers",
+          "url": "https://www.youtube.com/watch?v=k4UXEfZf3sc",
+          "duration": "9:28"
+        },
+        {
+          "name": "機密不要進設定檔：vars 與 secret 的分界",
+          "kind": "pitfall",
+          "target": "Bindings、wrangler",
+          "dose": "把專案裡任何一個寫死在 vars 的憑證，改用 wrangler secret put 重新設定一次",
+          "title": "Manage Cloudflare Workers Secrets and Parameters",
+          "channel": "CloudTruth",
+          "url": "https://www.youtube.com/watch?v=8VObQc6d3JQ",
+          "duration": "9:17"
+        }
+      ]
+    }
+  ]
+}

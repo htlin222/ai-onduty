@@ -1,0 +1,197 @@
+{
+  "chapter": "CH6",
+  "title": "Actions 排程的真相",
+  "units": [
+    {
+      "id": "ch6-u1",
+      "name": "schedule 的 cron 語法與 UTC 時區陷阱",
+      "type": "capability",
+      "assessment": "在一個空 repo 建 .github/workflows/tick.yml，只寫 on.schedule 的 cron: '*/5 * * * *' 與一個印出 date -u 與 TZ=Asia/Taipei date 的 step，推上 default branch。等 15 分鐘後打開 Actions 分頁，你應該看到至少一次自動觸發的 run，且 log 裡的 UTC 時間與你寫的 cron 欄位對得上、台北時間比它多 8 小時。接著把 cron 改成你想要的「台北早上 9 點」，自己反推成 '0 1 * * *'，隔天確認 run 出現在台北 09:00 前後而不是 17:00。",
+      "tight": [
+        "把 cron 當成本地時間寫，結果排程在台北時間差 8 小時的時候跑",
+        "以為 GitHub Actions 的 cron 支援 @daily 之外的擴充語法或秒級欄位",
+        "workflow 放在非預設分支，schedule 事件根本不會被登記",
+        "夏令時間國家用 UTC 換算後，一年有兩次實際本地時間會偏移一小時"
+      ],
+      "weak": [
+        "看懂五欄位 cron 運算式，並能手寫出「每天／每週／每月某時」的排程",
+        "把任何本地時間需求正確反推成 UTC 的 cron 欄位",
+        "知道 schedule 只認預設分支上的 workflow 檔",
+        "用 date -u 在 log 裡自我驗證排程實際觸發的時間"
+      ],
+      "lesson": {
+        "title": "Schedule Python Scripts with GitHub Actions FOR FREE | Python Automation",
+        "channel": "Patrick Loeber",
+        "url": "https://www.youtube.com/watch?v=PaGp7Vi5gfM",
+        "duration": "12:33",
+        "why": "從零把一支 Python 腳本掛上 schedule cron 的完整實作，是這章最短路徑的「先跑起來」；Patrick Loeber 有實務背景，講解沒有廢話。"
+      },
+      "drills": [
+        {
+          "name": "把 cron 欄位寫進 workflow",
+          "kind": "demo",
+          "target": "GitHub Actions、Workflow YAML、schedule 排程、Cron 運算式",
+          "dose": "照著在自己的 repo 寫出一條 cron，推上預設分支，等它自己跑一次",
+          "title": "Schedule GitHub Actions Using Cron Expressions",
+          "channel": "Talking tech with Techielass",
+          "url": "https://www.youtube.com/watch?v=kh7piyS2XeE",
+          "duration": "4:51"
+        },
+        {
+          "name": "cron 運算式全解",
+          "kind": "deep",
+          "target": "Cron 運算式、schedule 排程",
+          "dose": "用 */、逗號、範圍三種寫法各造一條式子，寫下它們各自會在哪些時刻觸發",
+          "title": "cron Expressions",
+          "channel": "John Savill's Technical Training",
+          "url": "https://www.youtube.com/watch?v=MlNeVGC0GUs",
+          "duration": "22:46"
+        },
+        {
+          "name": "UTC 換算沒做好就會炸",
+          "kind": "pitfall",
+          "target": "時區與 UTC、schedule 排程",
+          "dose": "把你手上所有 cron 排程列出來，逐條換算成台北時間，找出跑在半夜的那幾條",
+          "title": "UTC vs Timezone - The Bug That Costs Developers Hours",
+          "channel": "LearnThatStack",
+          "url": "https://www.youtube.com/watch?v=rPHZwB9rLYM",
+          "duration": "5:46"
+        },
+        {
+          "name": "夏令時間讓固定 UTC 排程漂移",
+          "kind": "pitfall",
+          "target": "時區與 UTC、Cron 運算式",
+          "dose": "如果你的排程要對齊有夏令時間的地區，寫下你打算怎麼處理一年兩次的一小時偏移",
+          "title": "Just store UTC? Handling Time Zones & Daylight Saving",
+          "channel": "CodeOpinion",
+          "url": "https://www.youtube.com/watch?v=Bxf_HMs7SeQ",
+          "duration": "7:44"
+        }
+      ]
+    },
+    {
+      "id": "ch6-u2",
+      "name": "為什麼你的排程沒有準時跑：延遲、丟棄、60 天自動休眠",
+      "type": "capability",
+      "assessment": "拿 u1 那條 '*/5 * * * *' 的排程放著跑一天，然後在 Actions 分頁把該 workflow 的所有 run 列出來，記下每次實際開始時間與 cron 標稱時間的差。你應該親眼看到差距從幾十秒到十幾分鐘不等，而且會有幾個整點時段的 run 直接消失沒跑。把這份延遲分佈寫下來，再回答一個問題：如果這是你的對帳工作，遲 15 分鐘或整批漏跑一次，會不會造成資料錯誤？能明確答出「會／不會，理由是冪等性或補跑機制」就算通過。",
+      "tight": [
+        "把 schedule 當成準時鬧鐘，設計出「必須在 00:00 整點跑到」的流程",
+        "整點（0 分）是全平台最壅塞的時段，排在那裡最容易被延遲甚至丟棄",
+        "public repo 連續 60 天沒有 commit 活動，排程會被自動停用而且不會有人通知你",
+        "上一輪還沒跑完下一輪就被觸發，兩個 run 同時寫同一份狀態"
+      ],
+      "weak": [
+        "能說出 schedule 是 best-effort、高負載時會延遲或整批丟棄",
+        "把排程錯開整點，降低被延遲與丟棄的機率",
+        "用 concurrency group 避免排程 run 互相重疊",
+        "為排程設計冪等的寫入行為，讓漏跑或重跑都不會壞資料"
+      ],
+      "lesson": {
+        "title": "GitHub Actions Feels Bad",
+        "channel": "fasterthanlime",
+        "url": "https://www.youtube.com/watch?v=9qljpi5jiMQ",
+        "duration": "26:27",
+        "why": "少數願意把 GitHub Actions 的實際痛點攤開來講的長篇實戰心得，正好對應這一單元「誠實面對限制」的主軸，而不是又一支「三分鐘上手」。"
+      },
+      "drills": [
+        {
+          "name": "拿 Actions 當排程器的代價",
+          "kind": "pitfall",
+          "target": "GitHub Actions、schedule 排程、Workflow 觸發事件",
+          "dose": "列出你打算交給 Actions 排程的三件事，標記哪幾件禁得起遲到或漏跑",
+          "title": "No scheduler? No Cron? No problem... use GitHub Actions",
+          "channel": "Eddie Jaoude",
+          "url": "https://www.youtube.com/watch?v=0-FTLTVtG-g",
+          "duration": "5:26"
+        },
+        {
+          "name": "用量上限與權限這兩道閘",
+          "kind": "pitfall",
+          "target": "GitHub Actions、GITHUB_TOKEN 權限、Rate Limit",
+          "dose": "查一次自己帳號的 Actions 用量頁，估算目前排程頻率一個月會吃掉多少分鐘",
+          "title": "GitHub Actions: Limit workflow runs & Control permissions for GITHUB_TOKEN",
+          "channel": "GitHub",
+          "url": "https://www.youtube.com/watch?v=JMHs5lYpvAM",
+          "duration": "12:07"
+        },
+        {
+          "name": "排程重疊時用 concurrency 擋",
+          "kind": "pitfall",
+          "target": "GitHub Actions、Job 與 Step、Workflow YAML、冪等性",
+          "dose": "幫你的排程 workflow 加上 concurrency group，並決定要 cancel-in-progress 還是排隊",
+          "title": "DevOps Tutorial #31: Git & GitHub | Job Concurrency in GitHub Actions | 2025",
+          "channel": "The Techzeen",
+          "url": "https://www.youtube.com/watch?v=ZeXh-BBX1Qc",
+          "duration": "9:50"
+        },
+        {
+          "name": "排程沒跑時的除錯三招",
+          "kind": "demo",
+          "target": "GitHub Actions、結構化日誌、Workflow 觸發事件",
+          "dose": "在你的排程 workflow 打開 debug logging，跑一次並在 log 裡找出實際觸發時間戳",
+          "title": "3 Tips for Debugging GitHub Actions",
+          "channel": "bdougie",
+          "url": "https://www.youtube.com/watch?v=RIeLtfGdB3w",
+          "duration": "6:38"
+        }
+      ]
+    },
+    {
+      "id": "ch6-u3",
+      "name": "逃生門：workflow_dispatch、repository_dispatch 與外部觸發",
+      "type": "capability",
+      "assessment": "在同一支排程 workflow 的 on: 底下同時加上 workflow_dispatch（帶一個 inputs.reason 字串）與 repository_dispatch（types: [manual-tick]）。先在 Actions 分頁按 Run workflow、填入 reason，確認 run 起來而且 log 印得出你填的值；再用 gh api 或 curl 對 /repos/{owner}/{repo}/dispatches 送出 event_type=manual-tick，確認第二個 run 也起來了。兩種觸發都成功、且你能說出各自要什麼權限的 token，就算過關。",
+      "tight": [
+        "workflow_dispatch 的按鈕只在預設分支上的 workflow 檔出現，改在 feature branch 會找不到",
+        "repository_dispatch 需要帶 repo scope 的 token，用錯 token 只會拿到 404 而不是 403",
+        "把使用者輸入直接插進 run: 的字串裡，等於開了一條命令注入的路",
+        "以為加了逃生門就不用管排程延遲，結果補跑時重複寫入同一筆資料"
+      ],
+      "weak": [
+        "為每一條排程都補上 workflow_dispatch，讓它隨時可以手動補跑",
+        "用 workflow_dispatch inputs 傳參數，做到同一支 workflow 多種跑法",
+        "用 repository_dispatch 讓外部系統（webhook、另一個 repo、Cloudflare Worker）觸發 Actions",
+        "安全地處理觸發輸入，避免把外來字串直接交給 shell"
+      ],
+      "lesson": {
+        "title": "Manually Trigger GitHub Actions Workflows Using workflow_dispatch - GitHub Actions Tutorial",
+        "channel": "goobar",
+        "url": "https://www.youtube.com/watch?v=nQRgTUwGBBA",
+        "duration": "6:59",
+        "why": "workflow_dispatch 最乾淨的一支教學，把 on 區塊、UI 按鈕位置、預設分支限制一次講完，正好是排程失準後的第一道逃生門。"
+      },
+      "drills": [
+        {
+          "name": "讓手動觸發可以帶參數",
+          "kind": "demo",
+          "target": "GitHub Actions、Workflow 觸發事件、Workflow YAML",
+          "dose": "幫排程 workflow 加一個 dry-run 的 boolean input，手動跑一次確認它真的改變行為",
+          "title": "Add Inputs to GitHub Actions Workflows - GitHub Actions Tutorial",
+          "channel": "goobar",
+          "url": "https://www.youtube.com/watch?v=Sb_zLeHEVqQ",
+          "duration": "14:05"
+        },
+        {
+          "name": "從外部丟自訂事件進來",
+          "kind": "demo",
+          "target": "GitHub Actions、Workflow 觸發事件、GitHub CLI、GitHub Secrets",
+          "dose": "用 curl 打一次 repository_dispatch API，讓自己的排程 workflow 從 repo 外面被叫醒",
+          "title": "GitHub Actions - Trigger on a Custom Event",
+          "channel": "Mickey Gousset",
+          "url": "https://www.youtube.com/watch?v=TmuqKFdh6kw",
+          "duration": "11:53"
+        },
+        {
+          "name": "觸發輸入是攻擊面",
+          "kind": "pitfall",
+          "target": "GitHub Actions、Prompt Injection、GITHUB_TOKEN 權限、GitHub Secrets",
+          "dose": "檢查自己 workflow 裡每一個 ${{ }} 插值，把來自外部輸入的那些改成走環境變數",
+          "title": "Using GitHub Actions? Watch out for this Command Injunction Vulnerability!",
+          "channel": "Hussein Nasser",
+          "url": "https://www.youtube.com/watch?v=a2vKVSzlmUU",
+          "duration": "8:06"
+        }
+      ]
+    }
+  ]
+}

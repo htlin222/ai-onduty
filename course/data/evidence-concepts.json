@@ -1,0 +1,135 @@
+{
+  "_note": "首頁「這門課的立場」。concept-* 不屬於任何章節，由 build.py 抽出來單獨呈現。所有結論都在 2026-08-06 對照官方文件逐字查核過，引用連結可自行複驗。",
+  "conditions": [
+    {
+      "unit": "concept-1",
+      "name": "GitHub Actions 的 schedule 是盡力而為，不是準時鬧鐘",
+      "evidence_grade": "current",
+      "summary": "官方文件明文承認三件事：排程會在高負載時延遲、負載夠高時佇列中的工作「可能被丟棄」，而且公開 repo 只要 60 天沒有活動，排程就會自動停用。所以「設好 cron 就不用管」在 Actions 上從一開始就不成立。",
+      "official": "最短間隔為每 5 分鐘一次。預設以 UTC 執行，可用 IANA 時區字串指定時區；遇到日光節約時間被跳過的時段，排程會前進到下一個有效時間。",
+      "drift": "多數教學影片示範 `on: schedule` 之後就直接跳到成果，不會提到延遲、丟棄與 60 天休眠。這不是影片講錯，是它們沒講——而沒講的這部分正是無人值守會失敗的地方。",
+      "versions": "查核日 2026-08-06 的 GitHub Docs 現行說明。此行為多年未變，屬平台設計而非暫時性限制。",
+      "cost": "排程本身不額外收費，但每次執行都消耗 Actions 分鐘數。高頻排程（例如每 5 分鐘）在私有 repo 會很快吃掉免費額度。",
+      "breaking": [
+        "高負載時段（每小時整點）排程會延遲",
+        "負載夠高時佇列工作可能被直接丟棄，不會補跑",
+        "公開 repo 連續 60 天無活動，排程自動停用"
+      ],
+      "caveats": "本課教你用 Actions 排程，但不會告訴你它精準。需要準時的工作請看 CH8 的 Cloudflare Cron Triggers，需要保證執行的請看 CH12 的告警——用「壞了會叫你」取代「保證不壞」。",
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "Events that trigger workflows — schedule",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Claude Code GitHub Actions — Run on a schedule",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/github-actions"
+        }
+      ]
+    },
+    {
+      "unit": "concept-2",
+      "name": "Cloudflare Cron Triggers 比較準，但官方沒承諾恰好執行一次",
+      "evidence_grade": "undocumented",
+      "summary": "Cron Triggers 的文件把設定方式、cron 語法、時區與本機測試都寫得很清楚，唯獨**沒有任何一句話承諾執行保證**——沒說保證準時，也沒說保證恰好一次或至少一次。查不到，就是查不到；本課不替它補一個聽起來安心的說法。",
+      "official": "在 wrangler.jsonc 的 `triggers.crons` 設定，處理器是 `async scheduled(controller, env, ctx)`。一律以 UTC 執行。支援五欄位標準語法，另加 Quartz 的 `L`、`W`、`#` 擴充。本機可用 `wrangler dev` 打 `/cdn-cgi/handler/scheduled` 測試。",
+      "drift": "這是全課影片供給最差的主題。官方頻道最相關的一支已是五年前，當時的 wrangler 語法與現行差距很大。CH8 的選片對此已誠實標註，找不到合格影片的格子直接留空。",
+      "versions": "查核日 2026-08-06 的 Cloudflare Developers 文件。wrangler 4 世代（`wrangler deploy` / `wrangler.jsonc`）。",
+      "cost": "免費方案每帳號上限 5 個 Cron Trigger，付費 250 個。**免費方案每次 cron 觸發只有 10 毫秒 CPU 時間**，付費為 30 秒（間隔小於 1 小時）或 15 分鐘（間隔大於等於 1 小時）。牆鐘時間上限 15 分鐘。免費方案每日 10 萬次請求，UTC 午夜重置。",
+      "breaking": [
+        "免費方案 cron 觸發僅 10ms CPU 時間，稍重的工作必定超時",
+        "官方文件未對執行保證做任何承諾，不可假設恰好一次",
+        "一律 UTC，沒有時區設定可用"
+      ],
+      "caveats": "那個 10 毫秒不是筆誤。免費方案的 Cron Trigger 只夠你發一個請求或寫一筆 KV，做不了「每天跑一份報表」這種事——這是本課選 Cloudflare 當排程心跳時，你必須先知道的天花板。",
+      "url": "https://developers.cloudflare.com/workers/configuration/cron-triggers/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Cron Triggers",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/configuration/cron-triggers/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Workers Limits — CPU time per Cron Trigger",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/platform/limits/"
+        }
+      ]
+    },
+    {
+      "unit": "concept-3",
+      "name": "把 agent 放進 CI，難的從來不是排程，是權限邊界與提示注入",
+      "evidence_grade": "current",
+      "summary": "官方文件對這件事講得比多數人以為的更直白。GitHub 明講 issue 標題與 PR 內文屬於不可信輸入，可以構成腳本注入；Anthropic 明講純文字 prompt 的 Claude 預設沒有 shell 與 GitHub API 權限，要你自己用 `--allowedTools` 開。真正的風險在你把權限開多大，不在 cron 寫得對不對。",
+      "official": "GitHub 建議把不可信輸入先存進中介環境變數而非直接內插進 shell、把第三方 Action 釘在完整 commit SHA、把 GITHUB_TOKEN 預設權限降到唯讀。Claude Code Action 在 issue 與 PR 事件會檢查觸發者具備 write 權限，並預設拒絕 bot 觸發以避免無限迴圈。",
+      "drift": "示範「@claude 幫我修 bug」的影片幾乎不會提 `permissions:` 區塊該寫什麼。跟著做會得到一個能動、但權限過大的 workflow。",
+      "versions": "查核日 2026-08-06。`anthropics/claude-code-action@v1`；`@beta` 已需遷移，`mode` 輸入已移除、`direct_prompt` 改名為 `prompt`。",
+      "cost": "每次執行同時消耗 Actions 分鐘數與 API token。官方建議的節流手段：`--max-turns` 限制回合數、workflow 層級 timeout、concurrency 控制並行數，以及讓 CLAUDE.md 保持精簡（每次執行都會讀）。",
+      "breaking": [
+        "issue 標題與 PR 內文是不可信輸入，直接內插進 shell 會構成注入",
+        "第三方 Action 未釘 commit SHA，等於信任對方日後的任意改動",
+        "用預設 GITHUB_TOKEN 推的 commit 不會觸發後續 workflow，CI 會靜靜不跑"
+      ],
+      "caveats": "本課 CH10 教你怎麼把 agent 放進 CI，也教你為什麼應該讓它開 PR 而不是直接推 main。若你的 repo 接受外部貢獻者的 issue 與 PR，請把 CH10-u4 當必修而非選修。",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "Secure use reference — script injection, SHA pinning, least privilege",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Claude Code GitHub Actions — permissions, who can trigger runs, manage costs",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/github-actions"
+        }
+      ]
+    },
+    {
+      "unit": "concept-4",
+      "name": "無人值守真正的成本，不在建置，在它壞掉時沒人知道",
+      "evidence_grade": "undocumented",
+      "summary": "這一條是本課的主張，不是任何一份官方文件的結論——所以誠實標成無官方依據。但構成它的每個事實都已文件化：Actions 排程會自己休眠、被丟棄的工作不會補跑、Claude Code 的 session 排程七天到期且錯過不補、Cloudflare 免費 cron 只有 10ms CPU。這些機制的共同點是**失敗時安靜**。",
+      "official": "各平台都提供了觀測工具：Actions 的執行紀錄與狀態徽章、`wrangler tail` 的即時日誌、Workers Observability。但沒有一個平台會在你的排程「應該跑卻沒跑」時主動通知你——那是預設不存在的功能。",
+      "drift": "自動化教學的敘事幾乎都停在「成功執行」那一格。沒有影片會拍「三個月後你發現它其實兩個月前就停了」，因為那不好看，但那才是最常見的結局。",
+      "versions": "查核日 2026-08-06。此主張綜合 GitHub Docs、Cloudflare Docs 與 Claude Code Docs 三處的已載明行為。",
+      "cost": "觀測與告警本身幾乎不花錢，花的是你決定要做這件事的那三十分鐘。相對地，一個壞掉兩個月沒人發現的排程，成本是那兩個月本來該產生的東西。",
+      "breaking": [
+        "沒有任何平台會主動告訴你「該跑卻沒跑」",
+        "靜默失敗不會出現在成功率統計裡，因為它根本沒有執行紀錄",
+        "把告警接上之前，你的自動化其實是不可觀測的"
+      ],
+      "caveats": "這是本課唯一一條沒有官方文件背書的主張，讀者可以不同意。若你只想學會設定排程，CH12 可以跳過；但那樣的話，這門課教你的就只是怎麼建一個你不知道它還活著沒有的系統。",
+      "url": "https://code.claude.com/docs/en/scheduled-tasks",
+      "citations": [
+        {
+          "journal": "Claude Code Docs",
+          "title": "Run prompts on a schedule — Limitations: no catch-up for missed fires, seven-day expiry",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/scheduled-tasks"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Events that trigger workflows — dropped runs and 60-day disable",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Workers Limits",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/platform/limits/"
+        }
+      ]
+    }
+  ]
+}

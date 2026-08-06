@@ -1,0 +1,297 @@
+{
+  "chapter": "CH4",
+  "title": "CI：讓錯誤在你睡覺時被抓到",
+  "units": [
+    {
+      "id": "ch4-u1",
+      "name": "跑測試與 lint：第一條真正有用的流水線",
+      "type": "capability",
+      "assessment": "在一個有測試的專案裡建立 .github/workflows/ci.yml，觸發事件同時包含 push 與 pull_request，job 內依序跑安裝、lint、測試三個 step。故意把一個測試改壞後推一個分支、開 PR，你應該看到 PR 頁面出現紅色叉叉、Checks 分頁列出失敗的 step、展開後能看到與本機一模一樣的測試輸出。接著把測試修好再推一次，同一個 PR 的檢查轉綠。最後到 Settings → Rules 把這個 check 設為必要，確認紅燈時 Merge 按鈕確實被鎖住。",
+      "tight": [
+        "本機會過、CI 掛掉：多半是沒鎖版本（npm install 而非 npm ci）或本機殘留的 node_modules 幫你補了漏掉的相依",
+        "只掛 on: push 而沒掛 pull_request，結果 PR 頁面根本不顯示檢查結果，等於白做",
+        "lint 與測試塞在同一個 step 用 && 串起來，前面失敗後面根本沒跑，log 少一半資訊",
+        "check 沒設成 required status check，紅燈照樣能 merge，CI 變成裝飾品"
+      ],
+      "weak": [
+        "寫出一條 push 與 PR 都會觸發、會跑 lint 與測試的 workflow",
+        "從 Actions 的 log 定位到是哪一個 step、哪一行指令讓 job 變紅",
+        "把 CI 綁成 PR 的必要檢查，讓沒過的程式碼進不了主幹",
+        "區分「測試失敗」與「workflow 設定錯誤」這兩種完全不同的紅燈"
+      ],
+      "lesson": {
+        "title": "GitHub Actions (Branch Protection, Automated Testing) - Full Tutorial",
+        "channel": "Tech With Tim",
+        "url": "https://www.youtube.com/watch?v=UEOtZvTCmDo",
+        "duration": "29:56",
+        "why": "把「跑測試」和「紅燈就不准 merge」連成一條完整鏈路，正好是本單元要的成果；從空專案一路做到分支保護，不需要先懂 DevOps。"
+      },
+      "drills": [
+        {
+          "name": "先搞懂 CI 到底在解什麼問題",
+          "kind": "deep",
+          "target": "GitHub Actions、Pull Request、Workflow 觸發事件",
+          "dose": "用自己的專案回答一句話：如果沒有 CI，這個 repo 最可能在哪一種改動上出事？",
+          "title": "The ONLY Continuous Integration (CI) Tutorial you need as an Engineer",
+          "channel": "TechWorld with Nana",
+          "url": "https://www.youtube.com/watch?v=MIWH2CpVyXs",
+          "duration": "28:25"
+        },
+        {
+          "name": "lint 的完整防線：本機攔一次、CI 再攔一次",
+          "kind": "demo",
+          "target": "GitHub Actions、Job 與 Step、Workflow YAML",
+          "dose": "在專案裝好 eslint 設定檔，並在 CI 加一個獨立的 lint step，讓它和測試分開顯示成敗",
+          "title": "Lint Like a Senior Developer w/ eslint + husky + lint staged + github actions",
+          "channel": "Syntax",
+          "url": "https://www.youtube.com/watch?v=Kr4VxMbF3LY",
+          "duration": "20:19"
+        },
+        {
+          "name": "五分鐘接上多語言 linter",
+          "kind": "demo",
+          "target": "Marketplace Action、GitHub Actions、Runner",
+          "dose": "把 Super Linter 加進 workflow 跑一次，看它對你的 repo 抓出哪些你原本不知道的問題",
+          "title": "GitHub Super Linter in 5 minutes! (Run Local + GitHub Actions)",
+          "channel": "DevOps Directive",
+          "url": "https://www.youtube.com/watch?v=fL8de_m8imY",
+          "duration": "5:41"
+        },
+        {
+          "name": "把檢查變成不能繞過的門",
+          "kind": "pitfall",
+          "target": "Pull Request、GitHub Actions、Git 基礎",
+          "dose": "設定 required status check，然後刻意開一個紅燈 PR，確認 Merge 按鈕真的被鎖",
+          "title": "setting up required github PR checks (beginner - intermediate) anthony explains #315",
+          "channel": "anthonywritescode",
+          "url": "https://www.youtube.com/watch?v=LGY1jPUso5I",
+          "duration": "6:09"
+        },
+        {
+          "name": "看懂那句最沒資訊量的錯誤訊息",
+          "kind": "pitfall",
+          "target": "GitHub Actions、Job 與 Step、Runner",
+          "dose": "把自己 CI 最近一次失敗的 log 從最後一行往上讀，找出真正的第一個錯誤而不是收尾的 exit code",
+          "title": "Fix \"Error: Process completed with exit code\" errors on GitHub Actions",
+          "channel": "Jonathan Soma",
+          "url": "https://www.youtube.com/watch?v=Y8KdR-AyyyA",
+          "duration": "5:56"
+        }
+      ]
+    },
+    {
+      "id": "ch4-u2",
+      "name": "Matrix 策略：一次測多個語言版本與作業系統",
+      "type": "capability",
+      "assessment": "把 u1 那條單一 job 的 workflow 改成 strategy.matrix，至少展開兩個維度（例如三個語言版本 × 兩種作業系統）。推上去後，Actions 頁面應該出現六個並列的 job，每個名稱都帶著自己的參數組合。接著故意讓其中一個組合失敗，觀察 fail-fast 預設會把其他還在跑的 job 一起取消；再加上 fail-fast: false 重跑一次，確認這次六個都跑完、你能一眼看出只有那一格是紅的。最後用 include 補一個特例組合、用 exclude 拿掉一個不需要的組合，確認 job 數量跟著變。",
+      "tight": [
+        "matrix 維度隨手加，2×3×3 就是 18 個 job，免費額度與排隊時間會直接爆掉",
+        "fail-fast 預設是 true，一格紅了其他格被取消，你會誤以為那些組合也壞了",
+        "windows runner 的 shell 預設不是 bash，同一段指令在 Linux 過、在 Windows 直接語法錯",
+        "matrix 變數忘了寫進 job name 或 artifact 名稱，六個 job 產出互相覆蓋、log 分不清是哪一格"
+      ],
+      "weak": [
+        "用 strategy.matrix 讓同一份測試同時跑在多個語言版本與作業系統上",
+        "用 include 加特例、用 exclude 砍掉不需要的組合，控制 job 總數",
+        "調整 fail-fast 與 max-parallel，在「早點知道壞了」與「看到完整結果」之間取捨",
+        "從 matrix 的紅綠矩陣判斷問題是全面性的還是只綁定某個版本或平台"
+      ],
+      "lesson": {
+        "title": "Mastering Matrix Jobs in GitHub Actions",
+        "channel": "Mickey Gousset",
+        "url": "https://www.youtube.com/watch?v=Ijz_6vPa8RI",
+        "duration": "16:26",
+        "why": "近期錄製、專講 matrix 一件事，從單維度一路示範到 include/exclude 與 fail-fast，剛好覆蓋本單元全部檢核點。"
+      },
+      "drills": [
+        {
+          "name": "單維度與多維度的實作對照",
+          "kind": "deep",
+          "target": "Matrix 策略、Workflow YAML、Runner",
+          "dose": "先寫一個單維度 matrix 跑通，再加第二個維度，數一數 job 從幾個變成幾個",
+          "title": "Matrix Strategy in GitHub Actions | Single-Dimension and Multi-Dimension Matrix in GitHub Actions",
+          "channel": "DevOps Hint",
+          "url": "https://www.youtube.com/watch?v=MFxqvXeft_U",
+          "duration": "21:11"
+        },
+        {
+          "name": "三分鐘寫出第一個 job matrix",
+          "kind": "demo",
+          "target": "Matrix 策略、Job 與 Step",
+          "dose": "照著把既有的單一 job 改成 matrix，只改語言版本這一個維度就好",
+          "title": "Building a Job Matrix with GitHub Actions",
+          "channel": "Owen Conti",
+          "url": "https://www.youtube.com/watch?v=EmkjiuTOTmQ",
+          "duration": "3:16"
+        },
+        {
+          "name": "用 matrix 把慢測試切開平行跑",
+          "kind": "demo",
+          "target": "Matrix 策略、GitHub Actions、Artifacts",
+          "dose": "把一組跑很久的測試依 matrix 參數分片，比較切開前後的總時間",
+          "title": "GitHub Actions Cypress.io E2E testing parallel jobs with matrix feature (NodeJS YAML config)",
+          "channel": "Artur Trzop",
+          "url": "https://www.youtube.com/watch?v=06Ghp1-coVo",
+          "duration": "6:53"
+        },
+        {
+          "name": "非 Linux runner 的水土不服",
+          "kind": "pitfall",
+          "target": "Runner、Matrix 策略、GitHub Actions",
+          "dose": "在 matrix 加一格 macos-latest，記下第一個因為平台差異而爆掉的 step 並修好它",
+          "title": "Building for macOS on GitHub Actions",
+          "channel": "Jeezy Codes",
+          "url": "https://www.youtube.com/watch?v=58JUgGSyIcs",
+          "duration": "3:31"
+        }
+      ]
+    },
+    {
+      "id": "ch4-u3",
+      "name": "快取相依套件：把五分鐘的安裝變成四十秒",
+      "type": "capability",
+      "assessment": "先記錄目前 CI 安裝相依套件那一步花了多久（在 job log 每個 step 右邊都有秒數）。接著用 setup-node / setup-python 的內建 cache 參數，或直接用 actions/cache 並以 lock 檔的 hash 當 key，重跑兩次：第一次應該看到 Cache not found、結束時出現 Cache saved；第二次應該看到 Cache restored from key，而安裝那一步的秒數明顯掉下來。最後改一行 lock 檔再推，確認 key 變了、快取重新建立，證明你的 key 真的跟著相依套件走而不是固定不變。",
+      "tight": [
+        "cache key 沒綁 lock 檔 hash，改了套件卻還原到舊快取，CI 測的是錯的依賴版本",
+        "restore-keys 寫得太鬆，永遠命中一份過期快取，卻因為看到 Cache restored 而以為一切正常",
+        "把整個 node_modules 當快取而不是套件管理器的下載快取，跨平台還原後反而壞掉",
+        "五、六年前的教學仍寫 actions/cache@v2 與 ::set-output，這兩者都已淘汰，照抄會直接被 runner 拒絕",
+        "PR 分支寫進的快取預設不會回流到主幹，別以為快取一定會被下一次 CI 用到"
+      ],
+      "weak": [
+        "用 actions/cache 或 setup-* 內建 cache 參數把安裝時間壓下來",
+        "設計一個以 lock 檔 hash 為主、restore-keys 為輔的快取鍵",
+        "從 log 分辨這次是 cache hit 還是 miss，並用秒數驗證確實變快",
+        "判斷什麼該快取、什麼不該快取，避免把不確定性一起存起來"
+      ],
+      "lesson": {
+        "title": "Cache Management with GitHub actions",
+        "channel": "Mickey Gousset",
+        "url": "https://www.youtube.com/watch?v=7PVUjRXUY0o",
+        "duration": "12:23",
+        "why": "完整走過 key、restore-keys、path 與 hashFiles 的設計邏輯，而不是只貼一段能動的 YAML，正好對應本單元要你自己設計快取鍵的檢核。"
+      },
+      "drills": [
+        {
+          "name": "最短路徑：先讓快取命中一次",
+          "kind": "demo",
+          "target": "Actions 快取、Workflow YAML、Marketplace Action",
+          "dose": "照著加上 actions/cache，連跑兩次 workflow，比對兩次 log 的 cache 訊息與安裝秒數",
+          "title": "Caching Dependencies to SPEED UP Workflows in GitHub Actions",
+          "channel": "CoderDave",
+          "url": "https://www.youtube.com/watch?v=BDQivAobxKA",
+          "duration": "5:58",
+          "note": "五年前的影片，示範中的 actions/cache 是 v2 世代寫法；概念完全適用，但實際照做時請把版本改成目前的 v4。"
+        },
+        {
+          "name": "為什麼有 setup-* action 就少寫一半快取設定",
+          "kind": "deep",
+          "target": "Marketplace Action、Actions 快取、Runner",
+          "dose": "把手寫的 actions/cache 換成 setup-node 的 cache 參數，確認行為一致但 YAML 短很多",
+          "title": "CI #5 - Why use the setup-node action?",
+          "channel": "Swashbuckling with Code",
+          "url": "https://www.youtube.com/watch?v=gRPIPiiTH-c",
+          "duration": "10:22"
+        },
+        {
+          "name": "快取不只套件：Maven 與 Docker 層一起省",
+          "kind": "demo",
+          "target": "Actions 快取、GitHub Actions、Job 與 Step",
+          "dose": "找出自己 CI 裡第二慢的一步，試著判斷它適不適合被快取",
+          "title": "Part 8 | Reduce workflow time | Caching Maven | Caching Docker Image Layers | Github Actions",
+          "channel": "Testing Mini Bytes",
+          "url": "https://www.youtube.com/watch?v=yaN-NyTbx2w",
+          "duration": "10:44"
+        },
+        {
+          "name": "真實案例：他是怎麼把 CI 加速三倍的",
+          "kind": "pitfall",
+          "target": "Actions 快取、GitHub Actions、Matrix 策略",
+          "dose": "拿自己專案的 job log，找出一個「明明有快取卻沒變快」的環節並說明原因",
+          "title": "how I made pre-commit's github actions 3x faster (intermediate) anthony explains #533",
+          "channel": "anthonywritescode",
+          "url": "https://www.youtube.com/watch?v=5K8k-bSDnU0",
+          "duration": "11:39"
+        },
+        {
+          "name": "快取之外：只跑真的被改到的東西",
+          "kind": "deep",
+          "target": "Actions 快取、GitHub Actions、Workflow 觸發事件",
+          "dose": "列出你的 CI 有哪些步驟其實與這次改動無關，思考能不能跳過",
+          "title": "The secret to fast CI!",
+          "channel": "Nx - Smart Monorepos - Fast CI",
+          "url": "https://www.youtube.com/watch?v=4VI-q943J3o",
+          "duration": "8:42"
+        }
+      ]
+    },
+    {
+      "id": "ch4-u4",
+      "name": "Artifacts 與狀態徽章：把結果留下來給人看",
+      "type": "capability",
+      "assessment": "讓測試步驟即使失敗也產出報告（覆蓋率 HTML、測試 XML 或截圖），在後面加一個帶 if: always() 的 actions/upload-artifact step 把它上傳。推一次紅燈的 commit，到那次 run 的頁面底部把 artifact 下載下來、在瀏覽器打開，確認你不必重跑 CI 就能知道哪個測試壞了。接著到 Actions 頁面用「Create status badge」複製 Markdown 貼進 README，確認徽章顯示 passing；再推一次會失敗的 commit，等 run 結束後重新整理 README，徽章應該轉成 failing。",
+      "tight": [
+        "upload-artifact 沒加 if: always()，測試一失敗後面 step 直接跳過，最需要的那份報告反而不會上傳",
+        "artifact 名稱在 matrix 裡沒帶參數，多個 job 上傳同名檔案會互相衝突或覆蓋",
+        "預設保留期限有限（且到期就消失），把 artifact 當長期儲存遲早撲空",
+        "徽章網址寫死某個分支，主幹改名或改測預設分支後徽章永遠停在舊狀態",
+        "徽章有快取，剛推完不會馬上變色，別急著判定設定失敗"
+      ],
+      "weak": [
+        "用 upload-artifact 把測試報告、覆蓋率與截圖留在 run 頁面供事後查看",
+        "在 job 之間用 upload / download artifact 傳遞產物，不必重算一次",
+        "在 README 掛上 workflow 狀態徽章，讓專案健康度一眼可見",
+        "設計「失敗時該留下什麼證據」，讓隔天早上不用重跑就能除錯"
+      ],
+      "lesson": {
+        "title": "GitHub Actions - Upload Artifacts",
+        "channel": "Mickey Gousset",
+        "url": "https://www.youtube.com/watch?v=vlySg5UPIm4",
+        "duration": "7:33",
+        "why": "把 artifact 從產生、上傳到在 run 頁面下載完整走一遍，長度短、動作明確，直接對應本單元「留下證據」的核心動作。"
+      },
+      "drills": [
+        {
+          "name": "把上一個 job 的產物接到下一個 job",
+          "kind": "demo",
+          "target": "Artifacts、Job 與 Step、GitHub Actions",
+          "dose": "拆成 build 與 test 兩個 job，用 upload / download artifact 傳遞建置產物",
+          "title": "Tip 7: Downloading artifacts in a GitHub Actions workflow",
+          "channel": "Microsoft DevRadio",
+          "url": "https://www.youtube.com/watch?v=UXMTOBkdvMY",
+          "duration": "3:59"
+        },
+        {
+          "name": "失敗現場的重播：把 trace 存成 artifact",
+          "kind": "pitfall",
+          "target": "Artifacts、GitHub Actions、結構化日誌",
+          "dose": "讓測試失敗時產出 trace 或截圖並上傳，下載後在本機打開重現當時畫面",
+          "title": "Viewing Playwright Traces from GitHub Actions Artifacts",
+          "channel": "Pamela Fox",
+          "url": "https://www.youtube.com/watch?v=bYFotYSW5fQ",
+          "duration": "1:44"
+        },
+        {
+          "name": "三分鐘掛上狀態徽章",
+          "kind": "demo",
+          "target": "Status Badge、GitHub Actions、Workflow 觸發事件",
+          "dose": "從 Actions 頁面複製徽章 Markdown 貼進 README，推一次紅燈確認它會變色",
+          "title": "How to add a GitHub workflow status badge #actions #github #badge",
+          "channel": "Dankore Media",
+          "url": "https://www.youtube.com/watch?v=GlqQGLz6hfs",
+          "duration": "8:53"
+        },
+        {
+          "name": "不只綠燈：把覆蓋率也做成徽章",
+          "kind": "deep",
+          "target": "Status Badge、Artifacts、GitHub Actions",
+          "dose": "在 CI 產出覆蓋率數字，並讓它以徽章或 commit 狀態的形式顯示出來",
+          "title": "Adding code coverage badge to your project",
+          "channel": "gleb bahmutov",
+          "url": "https://www.youtube.com/watch?v=bNVRxb-MKGo",
+          "duration": "6:11"
+        }
+      ]
+    }
+  ]
+}

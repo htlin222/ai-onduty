@@ -1,0 +1,30 @@
+{
+  "chapter": "CH0",
+  "title": "課程使用說明",
+  "units": [
+    {
+      "id": "ch0-u1",
+      "name": "先讀這個：這門課要你做出什麼",
+      "type": "guide",
+      "assessment": "在往下之前先準備三樣東西，缺一樣後面都會卡住：一個你不介意弄壞的 GitHub 測試 repo（不要用正式專案）、一個 Cloudflare 免費帳號、一個可以跑 `node --version` 與 `git --version` 且兩者都有輸出的終端機。準備好之後做一件事當暖身：在測試 repo 建一個空的 `.github/workflows/` 資料夾並 push 上去。GitHub 的 Actions 分頁應該出現「還沒有任何 workflow」而不是 404——看得到那一頁，代表你的帳號權限與這門課的假設一致。",
+      "tight": [
+        "拿正式專案當練習場，第一次搞砸 GitHub Secrets 就會很痛",
+        "跳過 CH12 只學怎麼設定排程，最後會得到一個不知死活的系統",
+        "把影片當成唯一事實來源，而不去對照官方文件"
+      ],
+      "weak": [
+        "判斷一件事該用事件觸發還是定時排程",
+        "在 GitHub Actions 與 Cloudflare Cron Triggers 之間選對工具",
+        "讓一個壞掉的自動化主動來找你，而不是等你發現"
+      ],
+      "lesson": {
+        "title": "Andrej Karpathy: From Vibe Coding to Agentic Engineering w/ Stephanie Zhan",
+        "channel": "Sequoia Capital",
+        "url": "https://www.youtube.com/watch?v=96jN2OCOfLs",
+        "duration": "29:49",
+        "why": "先把座標定好再開始。這場對談講的是「人盯著 AI 寫」如何演進成「把工作交出去」，正是這門課從第一章到最後一章要處理的那條線；聽完你會知道自己在學的不是 YAML 語法，是怎麼把一件事託付出去還睡得著。"
+      },
+      "drills": []
+    }
+  ]
+}
