@@ -78,6 +78,7 @@ def collect() -> list[tuple[str, str, str, dict]]:
     sources = [
         ("drill-evidence-*.json", "categories", "id"),
         ("oe-*.json", "conditions", "unit"),
+        ("evidence-*.json", "conditions", "unit"),
     ]
     for pattern, key, id_field in sources:
         for path in sorted(DATA.glob(pattern)):
@@ -90,13 +91,42 @@ def collect() -> list[tuple[str, str, str, dict]]:
                 for c in entry.get("citations", []):
                     pmid = str(c.get("pmid") or "").strip()
                     doi = str(c.get("doi") or "").strip()
+                    url = str(c.get("url") or "").strip()
                     if pmid.isdigit():
                         out.append((path.name, eid, f"pmid:{pmid}", c))
                     elif doi.startswith("10."):
                         out.append((path.name, eid, f"doi:{doi}", c))
+                    elif url.startswith("http"):
+                        # 技術主題的引用是官方文件，沒有 PMID／DOI。
+                        # 驗不了標題，但驗得了「這一頁真的存在」——捏造的網址會 404。
+                        out.append((path.name, eid, f"url:{url}", c))
                     else:
                         out.append((path.name, eid, "", c))
     return out
+
+
+def fetch_url(url: str) -> dict:
+    """HTTP 取回文件頁。2xx 視為存在；其餘一律當成查無此頁。"""
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "ai-onduty-verify/1.0 (+https://github.com/htlin222/ai-onduty)",
+            "Accept": "text/html,application/xhtml+xml,*/*",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            code = res.getcode()
+            body = res.read(200_000).decode("utf-8", "replace")
+    except urllib.error.HTTPError as err:
+        return {"error": f"HTTP {err.code}"}
+    except Exception as err:
+        return {"error": str(err)}
+    if not (200 <= code < 300):
+        return {"error": f"HTTP {code}"}
+    m = re.search(r"<title[^>]*>(.*?)</title>", body, re.S | re.I)
+    # 回傳頁面標題只是給人看的線索，不拿來比對——文件站的 <title> 常含站名後綴
+    return {"title": (m.group(1).strip() if m else ""), "ok": True}
 
 
 def main() -> int:
@@ -104,14 +134,33 @@ def main() -> int:
     rows = collect()
     bad_pmid = [r for r in rows if not r[2]]
     rows = [r for r in rows if r[2]]
+    url_rows = [r for r in rows if r[2].startswith("url:")]
+    rows = [r for r in rows if not r[2].startswith("url:")]
     ids = sorted({r[2] for r in rows})
     pmids = [i.removeprefix("pmid:") for i in ids if i.startswith("pmid:")]
     dois = [i.removeprefix("doi:") for i in ids if i.startswith("doi:")]
+    urls = sorted({r[2].removeprefix("url:") for r in url_rows})
 
     parts = [f"{len(pmids)} 個 PMID"] if pmids else []
     if dois:
         parts.append(f"{len(dois)} 個 DOI")
-    print(f"檢查 {len(rows)} 筆引用（{'、'.join(parts) or '0 個識別碼'}）…\n")
+    if urls:
+        parts.append(f"{len(urls)} 個文件網址")
+    print(f"檢查 {len(rows) + len(url_rows)} 筆引用（{'、'.join(parts) or '0 個識別碼'}）…\n")
+
+    dead_urls = []
+    for url in urls:
+        rec = fetch_url(url)
+        if rec.get("error"):
+            dead_urls.append((url, rec["error"]))
+        time.sleep(0.2)
+    if dead_urls:
+        print(f"✗ 文件網址打不開 {len(dead_urls)} 個（極可能是捏造的）：")
+        for url, err in dead_urls[:20]:
+            print(f"   {err:<12} {url}")
+        print()
+    elif urls:
+        print(f"✓ {len(urls)} 個官方文件網址全部可存取\n")
 
     meta: dict = {}
     for i in range(0, len(pmids), BATCH):
@@ -157,15 +206,18 @@ def main() -> int:
             print(f"      宣稱: {claimed[:78]}")
             print(f"      實際: {actual[:78]}")
 
-    ok = len(rows) - len(missing) - len(mismatch)
-    print(f"\n通過 {ok} / {len(rows)}（{ok / max(len(rows), 1) * 100:.1f}%）")
+    total = len(rows) + len(url_rows)
+    ok = total - len(missing) - len(mismatch) - len(dead_urls)
+    if rows:
+        print(f"\n識別碼引用通過 {len(rows) - len(missing) - len(mismatch)} / {len(rows)}")
+    print(f"引用合計通過 {ok} / {total}（{ok / max(total, 1) * 100:.1f}%）")
 
     if fix:
         for path, blob in BLOBS.items():
             path.write_text(json.dumps(blob, ensure_ascii=False, indent=1))
         print(f"→ --fix：已用 API 回傳值覆寫 {len(BLOBS)} 個檔案的 title/journal/year")
 
-    return 1 if (missing or bad_pmid) else 0
+    return 1 if (missing or bad_pmid or dead_urls) else 0
 
 
 if __name__ == "__main__":

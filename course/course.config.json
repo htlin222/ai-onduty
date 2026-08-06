@@ -9,7 +9,7 @@
     "brandIcon": "bot",
     "title": "無人值守 — GitHub Actions、Cloudflare Cron 與 Claude Code 排程的自動化課程",
     "description": "從第一個 workflow 綠燈，到 Cloudflare Cron Triggers、有狀態的排程、把 Claude Code 放進 CI 自己跑。49 個單元教你部署一個你不在也會上班的自動化，而且每支影片都標了在 2026 年還能不能照做。",
-    "ogDescription": "觸發器、執行環境、狀態、憑證、可觀測性——把 AI 從你手上的工具，變成一個有排程、有 CI、會自己 commit 的同事。49 單元、13 題官方文件時效查核。",
+    "ogDescription": "觸發器、執行環境、狀態、憑證、可觀測性——把 AI 從你手上的工具，變成一個有排程、有 CI、會自己 commit 的同事。49 單元、29 題官方文件時效查核，其中 17 題發現影片做法已經跟官方文件對不上。",
     "keywords": [
       "GitHub Actions",
       "CI/CD",
@@ -362,7 +362,7 @@
     "allowMissingUrls": 14
   },
   "evidenceAlias": {
-    "ch6-u1": "concept-1",
+    "ch6-u2": "concept-1",
     "ch8-u4": "concept-2",
     "ch10-u4": "concept-3",
     "ch12-u4": "concept-4"
@@ -395,7 +395,7 @@
       {
         "icon": "shield-check",
         "title": "順便查時效",
-        "body": "技術影片最大的問題不是講錯，是過期。每個單元都對照過官方文件，標成現行有效、已飄移或已淘汰——照做會壞的地方直接寫在標題列。"
+        "body": "技術影片最大的問題不是講錯，是過期。29 個單元對照過 2026 年的官方文件，結果是 17 個已經飄移——照做會壞的地方直接寫在標題列，附上正確的版本與官方連結。"
       }
     ],
     "stanceTitle": "開始之前，先知道這件事",

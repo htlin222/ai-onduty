@@ -33,7 +33,7 @@ jobs:
         with:
           enable-cache: true
 
-      - name: 重驗每支影片連結
+      - name: 重驗每支影片連結與官方文件引用
         id: verify
         run: |
           set -o pipefail

@@ -181,7 +181,7 @@
           "channel": "CoderDave",
           "url": "https://www.youtube.com/watch?v=BDQivAobxKA",
           "duration": "5:58",
-          "note": "五年前的影片，示範中的 actions/cache 是 v2 世代寫法；概念完全適用，但實際照做時請把版本改成目前的 v4。"
+          "note": "五年前的影片，示範中的 actions/cache 是 v2 世代寫法；概念完全適用，但實際照做時請把版本改成現行大版本（查核日 2026-08-06 為 actions/cache@v6）。舊 cache service 已於 2025-02-01 關閉，v1／v2 世代不是變慢，是會直接失敗。"
         },
         {
           "name": "為什麼有 setup-* action 就少寫一半快取設定",

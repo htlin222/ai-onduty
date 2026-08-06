@@ -91,7 +91,7 @@
         "channel": "TechWorld with Nana",
         "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
         "duration": "32:31",
-        "why": "把 workflow/job/step/runner 的心智模型講得最清楚的一支，概念層面到今天仍完全成立。注意它是五年前的片，示範用的是 actions/checkout@v2 與舊版 Docker 登入寫法，現在請改用 actions/checkout@v4 以上，並用 docker/login-action 搭配 secrets。"
+        "why": "把 workflow/job/step/runner 的心智模型講得最清楚的一支，概念層面到今天仍完全成立。注意它是五年前的片，示範用的是 actions/checkout@v2 與舊版 Docker 登入寫法，現在請改用 actions/checkout 現行大版本（查核日 2026-08-06 為 v7，node24 runtime，需 runner 2.327.1 以上），並用 docker/login-action 搭配 secrets。"
       },
       "drills": [
         {
@@ -113,7 +113,7 @@
           "channel": "DevOps Journey",
           "url": "https://www.youtube.com/watch?v=mFFXuXjVgkU",
           "duration": "12:21",
-          "note": "五年前的片，示範中的 actions/checkout 版本較舊，實作時請自行升到現行 v4 以上"
+          "note": "五年前的片，示範中的 actions/checkout 版本較舊，實作時請自行升到現行大版本（查核日 2026-08-06 為 actions/checkout@v7）"
         },
         {
           "name": "runner 到底是什麼機器",
@@ -285,7 +285,7 @@
       "id": "ch3-u5",
       "name": "用現成的 Marketplace Action，以及什麼時候不該用",
       "type": "capability",
-      "assessment": "把你的 workflow 改成同時包含三種寫法：一個官方 action（actions/checkout@v4）、一個第三方 action，以及一段等價的純 run 指令。接著做兩件事：第一，把第三方 action 的版本從標籤 @v1 改成完整的 commit SHA 並在旁邊註解版本號，push 後確認仍然跑得過；第二，在 workflow 頂層加上 permissions: contents: read，重跑後展開 log 開頭的 GITHUB_TOKEN Permissions 區塊，確認權限真的被縮小了。最後寫下三行判斷：這個 action 幫你省了幾行 shell、它拿得到哪些權限、如果它明天被投毒你會損失什麼。答得出來就代表你不只會用，也知道什麼時候不該用。",
+      "assessment": "把你的 workflow 改成同時包含三種寫法：一個官方 action（actions/checkout，用查核日的現行大版本 v7）、一個第三方 action，以及一段等價的純 run 指令。接著做兩件事：第一，把第三方 action 的版本從標籤 @v1 改成完整的 commit SHA 並在旁邊註解版本號，push 後確認仍然跑得過；第二，在 workflow 頂層加上 permissions: contents: read，重跑後展開 log 開頭的 GITHUB_TOKEN Permissions 區塊，確認權限真的被縮小了。最後寫下三行判斷：這個 action 幫你省了幾行 shell、它拿得到哪些權限、如果它明天被投毒你會損失什麼。答得出來就代表你不只會用，也知道什麼時候不該用。",
       "tight": [
         "用 @v1、@main 這種浮動標籤引用第三方 action，標籤可以被作者重指，等於把 CI 的執行內容交給別人隨時改（tj-actions 事件就是這樣爆的）",
         "為了省三行 shell 而引入一個第三方 action，卻讓它讀到整包 GITHUB_TOKEN 與所有 secrets",

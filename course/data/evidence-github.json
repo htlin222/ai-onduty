@@ -1,0 +1,334 @@
+{
+  "_note": "GitHub Actions 相關單元的時效查核。查核日 2026-08-06，全部逐條對照當日 docs.github.com、github.blog changelog 與 actions/* 倉庫實際抓到的頁面，版本號另以 GitHub REST API 的 releases 端點複驗。注意：course.config.json 的 evidenceAlias 已把 ch6-u1 指向 concept-1，本檔的 ch6-u1 條目要生效需由主控決定是否解除該別名。",
+  "conditions": [
+    {
+      "unit": "ch3-u1",
+      "name": "第一個 workflow 的檔案位置、觸發與 action 版本號",
+      "evidence_grade": "current",
+      "summary": "官方 quickstart 今天示範的骨架，跟影片教的一模一樣：檔案放進 .github/workflows/、on: [push]、runs-on: ubuntu-latest、jobs 底下擺 steps。這條「從空白檔案到第一個綠燈」的路徑沒有飄移，照做會亮綠燈。唯一會過期的是 uses: 後面那個版本號。",
+      "official": "Quickstart 的範例檔為 .github/workflows/github-actions-demo.yml，內容為 on: [push]、runs-on: ubuntu-latest、uses: actions/checkout@v6。actions/checkout 倉庫 README 現行示範已是 actions/checkout@v7，v7 使用 node24 runtime，需要 Actions Runner 至少 v2.327.1。ubuntu-latest 的官方定義是「the latest stable images that GitHub provides, and might not be the most recent version of the operating system available from the operating system vendor」。",
+      "drift": "主課是 GitHub 官方頻道的近期影片，介面與語法都對得上現行 quickstart。落差在 drill：Scott Westover、Tom Shaw、Mickey Gousset 三支較舊，畫面上多半是 actions/checkout@v2 或 @v3，已落後現行 v7 四到五個大版本。有趣的是官方 quickstart 自己也還停在 v6，所以「跟著文件抄」也不會拿到最新版。",
+      "versions": "查核日 2026-08-06。actions/checkout 現行 v7（v7.0.0 於 2026-06-18 發布、v7.0.1 於 2026-07-20），v6/v5/v4 仍在同步收安全性 backport；docs quickstart 仍寫 v6。GitHub-hosted runner 映像清單含 ubuntu-26.04、ubuntu-24.04、ubuntu-22.04、ubuntu-slim、Windows 2025/2022 與 macOS（Intel 與 arm64）。",
+      "cost": "公開 repo 使用標準 GitHub-hosted runner 免費。私有 repo 每月內含分鐘數為 Free 2,000、Pro 3,000、Team 3,000、Enterprise Cloud 50,000；超出後 Linux 2-core x64 為每分鐘 0.002 至 0.006 USD，Windows 2-core 0.010 USD，macOS 3-4 core 0.062 USD。",
+      "breaking": [
+        "照抄 actions/checkout@v2 仍能跑，但已落後現行 v7 五個大版本",
+        "checkout v7 預設拒絕在 pull_request_target 或 workflow_run 下取出 fork 的程式碼",
+        "ubuntu-latest 會隨 GitHub 換映像而改變，不能當成固定的 OS 版本"
+      ],
+      "caveats": "課程要講清楚一件事：第一個綠燈很好拿，難的是三個月後它還是綠的。本單元的教學價值在流程，不在那幾行 YAML 的版本號——所以請學員養成「開工前先去 action 的 GitHub 頁面確認現行 major」的習慣，而不是背下 @v7。",
+      "url": "https://docs.github.com/en/actions/get-started/quickstart",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "Quickstart for GitHub Actions",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/get-started/quickstart"
+        },
+        {
+          "journal": "actions/checkout",
+          "title": "actions/checkout — README and current usage",
+          "year": 2026,
+          "url": "https://github.com/actions/checkout"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "GitHub-hosted runners reference",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "About billing for GitHub Actions",
+          "year": 2026,
+          "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
+        }
+      ]
+    },
+    {
+      "unit": "ch3-u5",
+      "name": "Marketplace Action 的挑選、釘版與什麼時候不該用",
+      "evidence_grade": "drifted",
+      "summary": "「到 Marketplace 找 action、讀它的參數、貼一行 uses: owner/action@v1」這條流程本身沒變，照影片做仍然會動。飄移的是「怎麼用才安全」：官方在 2025 到 2026 之間把答案往前推了一級，現在明說釘完整 commit SHA 是唯一能把 action 當成不可變版本的方式，而且組織可以強制它。影片全部停在浮動 tag 的年代。",
+      "official": "Secure use reference：「pinning an action to a full-length commit SHA is currently the only way to use an action as an immutable release」，並提供 repository 與 organization 層級的政策來強制執行。2025-08-15 的 changelog：政策會檢查完整 commit SHA，「any workflow that attempts to use an action that isn't pinned will fail」，同時支援用 ! 前綴封鎖特定 action，「The blocklist is evaluated last, overriding any other policy that would otherwise allow the action」。Immutable releases：「Once an immutable release is published, its associated Git tag is locked to a specific commit, cannot be changed, and cannot be deleted while the release exists」。",
+      "drift": "主課與 Scott Westover 的 Marketplace 教學都以 @v1／@v2 這類浮動 tag 收尾，沒有帶到 SHA 釘版。Eric Parker 與 GitHub 官方那兩支 pitfall 有把風險講出來，但沒有給到現行官方的兩個具體對策（可強制的 SHA 釘版政策、immutable releases）。另外 CoderDave 那支五年前的 GITHUB_TOKEN 影片，課程已註記 set-output 要改寫；查核確認現行 workflow commands 文件已完全不再收錄 ::set-output、::set-env，只寫檔案式寫法。",
+      "versions": "查核日 2026-08-06。SHA 釘版政策自 2025-08-15 起可用；immutable releases 為現行 supply chain security 功能。$GITHUB_OUTPUT 檔案式寫法為官方唯一記載的做法。",
+      "cost": "Marketplace 上的 action 本身免費；成本在執行時消耗的 Actions 分鐘數。不涉及額外授權費。",
+      "breaking": [
+        "組織啟用 SHA 釘版政策後，uses: owner/action@v1 會直接失敗",
+        "浮動 tag 可被作者或攻擊者移動，等同把 CI 的執行權交給第三方",
+        "::set-output 已不在官方 workflow commands 文件中，須改寫 echo \"name=value\" >> \"$GITHUB_OUTPUT\""
+      ],
+      "caveats": "課程要誠實說：本單元的影片教你怎麼「接上」Marketplace action，但沒教你怎麼「鎖住」它。安全那一半請以官方 secure-use 為準，實作時直接寫 SHA + 註解版本號（uses: owner/action@<40 碼 sha> # v4.1.1），並讓 Dependabot 幫忙升。",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "Secure use reference — Using third-party actions",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+        },
+        {
+          "journal": "GitHub Changelog",
+          "title": "GitHub Actions policy now supports blocking and SHA pinning actions",
+          "year": 2025,
+          "url": "https://github.blog/changelog/2025-08-15-github-actions-policy-now-supports-blocking-and-sha-pinning-actions/"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Immutable releases",
+          "year": 2026,
+          "url": "https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Workflow commands for GitHub Actions",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands"
+        }
+      ]
+    },
+    {
+      "unit": "ch4-u1",
+      "name": "跑測試與 lint，以及「紅燈不准 merge」的設定路徑",
+      "evidence_grade": "drifted",
+      "summary": "跑測試與 lint 那半段完全成立，YAML 結構與 action 用法都沒變。飄移在後半段：required status checks 的官方設定入口已經搬到 rulesets，classic branch protection 雖然沒有被宣告淘汰、也還能用，但影片教的 Settings → Branches → Add rule 已經是舊路徑，兩套規則還會同時生效。",
+      "official": "Available rules for rulesets 收有「Require status checks to pass before merging」，說明為「Required status checks ensure that all required CI tests are passing before collaborators can make changes to a branch or tag targeted by your ruleset」，並分 strict（合併前分支必須與 base 同步）與 loose 兩種。About rulesets：「Rulesets work alongside any branch protection rules in a repository. Many of the rules you can define in rulesets are similar to protection rules, and you can start using rulesets without overriding any of your existing protection rules」。官方列出的 rulesets 優勢包含可同時套用多組規則、有啟用／停用狀態、唯讀權限成員也看得到。",
+      "drift": "Tech With Tim 的主課與 anthonywritescode 的 pitfall 都走 classic branch protection 的畫面。這條路今天還在，但新開的 repo 在 UI 上會先被引導到 rulesets，學員會找不到影片裡的那個畫面。官方文件目前沒有給 branch protection rules 任何淘汰時程。",
+      "versions": "查核日 2026-08-06。rulesets 與 classic branch protection rules 並存，兩套同時生效；官方未公布 branch protection 的日落日期。",
+      "cost": "公開 repo 的標準 runner 免費。私有 repo 每次 PR 推送都會重跑測試與 lint，Free 方案每月 2,000 分鐘在多語言矩陣加 lint 的情況下很快見底。",
+      "breaking": [
+        "只設 rulesets 或只設 classic rule 時，另一套仍在生效，會誤以為規則沒作用",
+        "strict 模式要求分支先與 base 同步才能合併，會讓 PR 反覆重跑 CI 燒分鐘數",
+        "影片的 Settings → Branches → Add rule 路徑在新 repo 的 UI 上不再是主要入口"
+      ],
+      "caveats": "課程應該在 rulesets 的介面上重錄這一段的截圖說明，或至少加一頁對照表，告訴學員影片裡的畫面對應到 rulesets 的哪個規則。另外要誠實講：門檻擋得住的是「忘了跑測試」，擋不住「測試本身沒有斷言」。",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "Available rules for rulesets — Require status checks to pass",
+          "year": 2026,
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "About rulesets",
+          "year": 2026,
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "About billing for GitHub Actions",
+          "year": 2026,
+          "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
+        }
+      ]
+    },
+    {
+      "unit": "ch4-u3",
+      "name": "actions/cache 的版本世代、快取鍵設計與 10 GB 上限",
+      "evidence_grade": "drifted",
+      "summary": "key、restore-keys、path、hashFiles 的設計邏輯完全沒變，主課教的思路今天仍然正確。變的是版本號與計費：actions/cache 現行大版本是 v6，官方文件範例還停在 v4，而課程 drill 的註記寫「請把版本改成目前的 v4」——這句註記本身已經過期。更嚴重的是舊 cache service 已於 2025-02-01 關閉，v1／v2 世代的寫法不是變慢，是會直接失敗。",
+      "official": "Dependency caching reference 的範例使用 actions/cache@v4；actions/cache 倉庫 README 的現行示範已是 actions/cache@v6。README 的升級公告寫「If you do not upgrade, all workflow runs using any of the deprecated actions/cache will fail」，legacy cache service 於 2025-02-01 日落，自架 runner 需升到 2.231.0 以上。快取上限為「10 GB per repository」，超過時「the cache eviction policy will create space by deleting the caches in order of last access date, from oldest to most recent」，且「any cache entries that have not been accessed in over 7 days」會被自動移除。分支面：「Workflow runs cannot restore caches created for child branches or sibling branches」。setup-node、setup-python、setup-java、setup-ruby、setup-go、setup-dotnet 都已內建套件快取。",
+      "drift": "CoderDave 那支的 actions/cache@v2 不只是舊，是會失敗。課程既有的 drill 註記叫人升到 v4，但 v4 已被 v5、v6 取代（v6.0.0 於 2026-06-23 發布），這個註記需要改寫成「升到現行 v6」。主課講的 key 設計邏輯沒有落差。另外「Swashbuckling with Code」那支講 setup-* 內建快取的方向，正好是官方現在的主推路徑——多數語言其實不必手寫 actions/cache。",
+      "versions": "查核日 2026-08-06。actions/cache 現行為 v6（v6.0.0 於 2026-06-23、v6.1.0 於 2026-06-26），v5 線同期維護（v5.1.0，2026-06-26）；官方 docs 範例仍寫 v4；v1／v2 已不可用。",
+      "cost": "每個 repo 內含 10 GB 快取儲存；超出部分的 Actions cache 儲存為每 GB 每月 0.07 USD。快取本身會省下 runner 分鐘數，通常是划算的。",
+      "breaking": [
+        "actions/cache@v1 與 @v2 會直接失敗，不是只是變慢",
+        "課程 drill 註記寫的「升到 v4」本身也已落後，現行是 v6",
+        "快取無法從兄弟分支或子分支還原，新開的 feature 分支第一次必定 miss",
+        "超過 10 GB 或七天未被存取的快取會被自動清掉"
+      ],
+      "caveats": "課程要老實說：多數學員其實不需要手寫 actions/cache。Node、Python、Java、Go、Ruby、.NET 的 setup-* action 都已內建快取，開一個參數就好。手寫 actions/cache 的價值在於理解快取鍵怎麼設計——這是本單元的真正目標，而不是那段 YAML。",
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "Dependency caching reference",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching"
+        },
+        {
+          "journal": "actions/cache",
+          "title": "actions/cache — README, upgrade notice and current usage",
+          "year": 2026,
+          "url": "https://github.com/actions/cache"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "About billing for GitHub Actions — cache storage",
+          "year": 2026,
+          "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
+        }
+      ]
+    },
+    {
+      "unit": "ch5-u3",
+      "name": "OIDC 短期憑證與 2026-07-15 之後的不可變 subject 格式",
+      "evidence_grade": "drifted",
+      "summary": "「不要存長期金鑰、改用 OIDC 換短期憑證」仍是官方明文推薦的做法，影片的整體順序（先建雲端信任、再加 permissions、最後換 token）也完全正確。飄移在最關鍵的一行字：2026-07-15 之後新建的 repo 改用了不可變的 subject 格式，雲端側的信任條件字串跟影片畫面不一樣。學員今天新開 repo 照抄影片的 trust policy，會直接卡在驗證不通過。",
+      "official": "OIDC reference：issuer 為 https://token.actions.githubusercontent.com。「repositories created after July 15, 2026 now use an immutable default subject format that includes both the owner ID and repository ID」，新格式範例為 repo:octo-org@123456/octo-repo@456789:ref:refs/heads/main，舊格式為 repo:octo-org/octo-repo:ref:refs/heads/main；官方說明用 @ 當分隔符是因為該字元不會出現在使用者名稱或倉庫名稱中，目的是讓「subject claims to be locally unique and never reassigned」。Workflow 需要 id-token: write，換到的是「a short-lived cloud access token that is only valid for a single job」，好處是不必「duplicate your cloud credentials as long-lived GitHub secrets」。",
+      "drift": "主課與 AWS、Azure、GCP 三支實作 drill 都錄於 2026-07-15 之前，畫面上的 subject 條件是舊格式，新 repo 照抄會對不上。另外雲端側 action 的版本也全數落後：aws-actions/configure-aws-credentials 現行為 v6（v6.2.3，2026-07-22），google-github-actions/auth 為 v3，azure/login 為 v3。",
+      "versions": "查核日 2026-08-06。不可變 subject 格式自 2026-07-15 起套用於新建 repo；此前建立的 repo 沿用舊格式。configure-aws-credentials v6 / auth v3 / azure-login v3 為現行 major。",
+      "cost": "OIDC 本身不收費，雲端側的 IAM role、workload identity pool、federated credential 通常也免費。實際成本落在被部署的雲端資源上。",
+      "breaking": [
+        "2026-07-15 之後新建的 repo，subject 是 repo:owner@ownerID/repo@repoID:...，照抄影片的舊格式條件會驗證失敗",
+        "忘記寫 permissions: id-token: write，取 OIDC token 會直接失敗",
+        "影片裡的 aws-actions/configure-aws-credentials 版本已落後現行 v6"
+      ],
+      "caveats": "課程要誠實講：OIDC 把「金鑰外洩」的風險換成了「信任條件寫錯」的風險。條件寫得太鬆（例如只比對 org 名稱、不限分支或環境）比放一把 access key 更危險，因為它看起來很安全。這件事影片幾乎都一句帶過。另外請直接教學員去 repo 的 Actions run log 讀實際的 sub 值，而不是照抄任何教學上的字串。",
+      "url": "https://docs.github.com/en/actions/reference/security/oidc",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "OpenID Connect reference — token claims and subject format",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/security/oidc"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "About security hardening with OpenID Connect",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/concepts/security/openid-connect"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Configuring OpenID Connect in cloud providers",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-cloud-providers"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Secure use reference — using OpenID Connect instead of long-lived secrets",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+        }
+      ]
+    },
+    {
+      "unit": "ch5-u4",
+      "name": "GITHUB_TOKEN 權限最小化與第三方 Action 的供應鏈防線",
+      "evidence_grade": "drifted",
+      "summary": "permissions 區塊的語法一個字都沒變，官方影片教的兩個施力點今天仍然精準，照做會過。飄移在另一半：供應鏈那側官方已經補上 immutable releases 與可由政策強制的 SHA 釘版，這兩樣沒有任何一支影片講到；同時可用的 permission scope 清單也比影片當年長了一截。",
+      "official": "Workflow syntax 現行 scope 清單為 actions、artifact-metadata、attestations、checks、code-quality、contents、deployments、discussions、id-token、issues、packages、pages、pull-requests、security-events、statuses、vulnerability-alerts；值為 read／write／none，且「If you specify the access for any of these permissions, all of those that are not specified are set to none」。可用 permissions: {} 全關，或 read-all／write-all 全開。預設值由 enterprise、organization 或 repository 的 permissive／restricted 設定決定，不是寫死在 workflow 檔裡。Secure use 建議把預設調成「read access only for repository contents」，再逐一 job 加回需要的權限。對外部輸入則要求改用中介環境變數，因為那樣「the value of the expression is stored in memory and used as a variable, and doesn't interact with the script generation process」。",
+      "drift": "CoderDave 那支五年前的 GITHUB_TOKEN 影片，permissions 語法至今未變，可以直接照做。tj-actions 相關的兩支 drill 把事件講得很清楚，但對策停在「事後排查有沒有中招」；官方現在的答案是事前防線——釘完整 commit SHA（自 2025-08-15 起可由政策強制，未釘者 workflow 直接失敗）加上 immutable releases（tag 一旦發布即鎖死在特定 commit，不能改也不能刪）。這正是那次攻擊「移動一個 tag、77 個版本全遭殃」的根因，而課程目前沒有影片覆蓋這兩個機制。",
+      "versions": "查核日 2026-08-06。permissions 語法多年未變；scope 清單持續擴充（artifact-metadata、code-quality、vulnerability-alerts、attestations 為較新加入）。SHA 釘版政策自 2025-08-15 起可用。",
+      "cost": "不涉及費用。",
+      "breaking": [
+        "只要在 workflow 寫了任何一個 permission，其餘全部變成 none，漏寫 contents: read 會讓 checkout 失敗",
+        "組織啟用 SHA 釘版政策後，第三方 action 用浮動 tag 會直接失敗",
+        "把 ${{ github.event.* }} 直接插進 run 的 shell 會造成命令注入，官方要求改用中介環境變數",
+        "預設權限來自 org 或 repo 設定，同一份 workflow 換個組織跑，權限可能不一樣"
+      ],
+      "caveats": "課程要補一段影片沒有的內容：把每個 workflow 開頭寫成 permissions: {}，再逐個 job 加回最小需求；第三方 action 一律釘 SHA 並在註解寫版本號。這兩件事影片都沒示範，但它們才是 tj-actions 事件之後官方的標準答案。",
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "Workflow syntax for GitHub Actions — permissions",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "GITHUB_TOKEN reference",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/github_token-reference"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Secure use reference — script injection and least privilege",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+        },
+        {
+          "journal": "GitHub Changelog",
+          "title": "GitHub Actions policy now supports blocking and SHA pinning actions",
+          "year": 2025,
+          "url": "https://github.blog/changelog/2025-08-15-github-actions-policy-now-supports-blocking-and-sha-pinning-actions/"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Immutable releases",
+          "year": 2026,
+          "url": "https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases"
+        }
+      ]
+    },
+    {
+      "unit": "ch6-u1",
+      "name": "schedule 的 cron 語法：UTC 預設值與新增的 timezone 欄位",
+      "evidence_grade": "drifted",
+      "summary": "「Actions 的 cron 預設跑 UTC」今天仍然成立，所以影片教的手動換算不會算錯。但 2026-03-19 起官方在 on.schedule 底下加了 timezone 欄位，可以直接填 IANA 時區字串。手動 UTC 換算因此從「唯一解」降級成「不必要的繞路」，而 DST 那組 pitfall 影片描述的宿命，官方也已經給了明確的處理規則。",
+      "official": "Workflow syntax 現行寫法為 on: schedule: - cron: '30 5 * * 1-5' 搭配同層的 timezone: \"America/New_York\"。文件原文：「By default, scheduled workflows run in UTC. You can optionally specify a timezone using an IANA timezone string for timezone-aware scheduling.」遇到日光節約時間春季被跳過的時段，排程會「advance to the next valid time」。最短間隔仍為每 5 分鐘一次。",
+      "drift": "本單元五支影片（Patrick Loeber 主課，加上 Techielass、John Savill、LearnThatStack、CodeOpinion）全部錄於 timezone 欄位發布之前，一律教手動 UTC 換算。這不是講錯，是學員會多繞一圈，而且錯過官方已經定義好的 DST 前進規則，反而以為 DST 在 Actions 上無解。",
+      "versions": "查核日 2026-08-06。timezone 欄位於 2026-03-19 的 GitHub Actions changelog 發布，此前為 UTC-only；未指定 timezone 時仍以 UTC 執行，舊寫法向後相容。",
+      "cost": "排程本身不收費，但每次觸發都消耗 Actions 分鐘數。以最短的 5 分鐘間隔計，一個月約 8,600 次執行，私有 repo 在 Free 方案的 2,000 分鐘下必定爆量；公開 repo 使用標準 runner 免費。",
+      "breaking": [
+        "不寫 timezone 時預設仍是 UTC，直接把本地時間填進 cron 會差好幾個小時",
+        "最短間隔是 5 分鐘，寫得比這更密不會跑得更頻繁",
+        "DST 春季被跳過的時間點，排程會前進到下一個有效時間"
+      ],
+      "caveats": "課程應該直接教 timezone 欄位，把手動 UTC 換算降級成「你會在舊教學裡看到這個寫法」的註腳。同時必須說清楚：時區問題解決了，不代表排程會準時——延遲、丟棄與 60 天休眠是另一回事（見 ch6-u2）。時區只解決「該幾點跑」，不解決「有沒有真的跑」。",
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "Workflow syntax for GitHub Actions — on.schedule",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "journal": "GitHub Changelog",
+          "title": "GitHub Actions: Late March 2026 updates",
+          "year": 2026,
+          "url": "https://github.blog/changelog/2026-03-19-github-actions-late-march-2026-updates/"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Events that trigger workflows — schedule",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+        }
+      ]
+    },
+    {
+      "unit": "ch6-u3",
+      "name": "workflow_dispatch、repository_dispatch 的限制與輸入攻擊面",
+      "evidence_grade": "current",
+      "summary": "兩種逃生門的機制、限制與陷阱都跟官方現行文件對得上。goobar 教的 on 區塊、UI 按鈕位置，以及「workflow 檔案必須在預設分支上才收得到事件」這條限制，官方今天的原話照舊。這是本次查核中飄移最少的一個單元。",
+      "official": "Trigger a workflow：workflow_dispatch「This trigger only receives events when the workflow file is on the default branch」，inputs 支援 type: choice 等型別。Events 文件：「The maximum number of top-level properties for inputs is 25」、「The maximum payload for inputs is 65,535 characters」。repository_dispatch 由 GitHub API 帶 event_type 觸發，「The event_type value is limited to 100 characters」，client_payload「The maximum number of top-level properties in client_payload is 10」、「The payload can contain a maximum of 65,535 characters」，資料在 workflow 內經 github.event 取用。對於不可信輸入，secure use 要求先存進中介環境變數再用。",
+      "drift": "沒有明顯落差。唯一該補的是官方對注入的具體處方：Hussein Nasser 那支點出 dispatch 輸入是攻擊面，方向正確，但沒有給出官方現行寫法（把 ${{ }} 的值先落到 env: 再用 \"$VAR\" 引用），而這正是把警告變成可執行動作的那一步。",
+      "versions": "查核日 2026-08-06。workflow_dispatch 的預設分支限制與各項數量上限均取自當日現行文件；近期無變更公告。",
+      "cost": "不涉及額外費用；手動與外部觸發同樣計入 Actions 分鐘數，公開 repo 的標準 runner 免費。",
+      "breaking": [
+        "workflow 檔案不在預設分支上，UI 不會出現 Run workflow 按鈕",
+        "inputs 最多 25 個頂層屬性、65,535 字元；repository_dispatch 的 client_payload 最多 10 個頂層屬性",
+        "event_type 超過 100 字元會被拒絕",
+        "把 ${{ inputs.* }} 或 ${{ github.event.client_payload.* }} 直接插進 run 的 shell 會造成命令注入"
+      ],
+      "caveats": "課程要誠實說：repository_dispatch 這道逃生門本身有維運成本——外部得有人拿著一把能呼叫 GitHub API 的憑證，這正是 ch5-u3 想消滅的東西。逃生門不是免費的，它把「排程沒跑」的風險換成「多一把長期憑證」的風險，該怎麼取捨要學員自己判斷。",
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows",
+      "citations": [
+        {
+          "journal": "GitHub Docs",
+          "title": "Events that trigger workflows — workflow_dispatch and repository_dispatch",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Trigger a workflow",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow"
+        },
+        {
+          "journal": "GitHub Docs",
+          "title": "Secure use reference — good practices for mitigating script injection attacks",
+          "year": 2026,
+          "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+        }
+      ]
+    }
+  ]
+}

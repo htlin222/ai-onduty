@@ -119,10 +119,10 @@
         opacity: 0.75;
       }
 
-      .c-contested { color: #f85149; background: #f8514926; border-color: #f8514966; }
-      .c-limited   { color: #d29922; background: #bb800926; border-color: #d2992266; }
-      .c-moderate  { color: #4493f8; background: #388bfd1a; border-color: #4493f866; }
-      .c-strong    { color: #3fb950; background: #23863633; border-color: #3fb95066; }
+      .c-deprecated   { color: #f85149; background: #f8514926; border-color: #f8514966; }
+      .c-drifted      { color: #d29922; background: #bb800926; border-color: #d2992266; }
+      .c-undocumented { color: #8b949e; background: #6e768126; border-color: #8b949e66; }
+      .c-current      { color: #3fb950; background: #23863633; border-color: #3fb95066; }
 
       .url {
         font-size: 21px;
@@ -135,20 +135,20 @@
   <body>
     <div class="brand">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+        <path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2M20 14h2M15 13v2M9 13v2" />
       </svg>
-      體態矯正課程
+      無人值守
     </div>
 
     <div class="main">
-      <h1 class="title">從頭到腳，<br />把體態拆解成<em>可以練的東西</em></h1>
-      <p class="lede">頸椎到足踝 24 個體態問題，每個都告訴你怎麼自測、該練什麼，<br />以及這套說法在醫學文獻裡站不站得住腳。</p>
+      <h1 class="title">把工作交出去，<br />然後<em>真的不用在場</em></h1>
+      <p class="lede">GitHub Actions、Cloudflare Cron Triggers 與 Claude Code 排程，<br />從第一個綠燈做到一個壞掉會自己叫你的系統。</p>
 
       <div class="stats">
-        <div class="stat"><b>371</b><span>個單元</span></div>
-        <div class="stat"><b>26 小時</b><span>影片總時長</span></div>
-        <div class="stat"><b>24</b><span>個體態問題</span></div>
-        <div class="stat"><b>27</b><span>題實證查核</span></div>
+        <div class="stat"><b>49</b><span>個單元</span></div>
+        <div class="stat"><b>44 小時</b><span>影片總時長</span></div>
+        <div class="stat"><b>201</b><span>支驗證過的影片</span></div>
+        <div class="stat"><b>29</b><span>題時效查核</span></div>
       </div>
     </div>
 
@@ -160,17 +160,16 @@
             <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
             <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
           </svg>
-          全部經 OpenEvidence 查證，結果照實寫
+          全部對照 2026 年官方文件查核，結果照實寫
         </div>
         <div class="chips">
-          <span class="chip c-contested">證據互斥 <i>9</i></span>
-          <span class="chip c-limited">證據有限 <i>8</i></span>
-          <span class="chip c-moderate">證據中等 <i>8</i></span>
-          <span class="chip c-strong">證據充分 <i>2</i></span>
+          <span class="chip c-drifted">已飄移 <i>17</i></span>
+          <span class="chip c-current">現行有效 <i>9</i></span>
+          <span class="chip c-undocumented">無官方依據 <i>3</i></span>
         </div>
       </div>
 
-      <div class="url">body-course.pages.dev</div>
+      <div class="url">ai-onduty.pages.dev</div>
     </div>
   </body>
 </html>

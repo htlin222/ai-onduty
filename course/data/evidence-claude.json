@@ -1,0 +1,273 @@
+{
+  "_note": "Claude Code 相關單元的時效查核。查核日 2026-08-06，全部判斷來自當日實際抓取的 code.claude.com/docs 與 developers.cloudflare.com 頁面，未使用模型記憶。ch10-u4 與 ch12-u4 由主控查核，不在此檔。",
+  "conditions": [
+    {
+      "unit": "ch10-u1",
+      "name": "Headless 模式：claude -p 與結構化輸出",
+      "evidence_grade": "drifted",
+      "summary": "單元教的核心動作全部還成立：`-p` 仍在、`--output-format json` 仍在、離開碼 0／非 0 的判斷仍是官方明文寫的做法，assessment 照做會過。飄移出在框架名稱與兩個新旗標：官方頁面已改名為「Run Claude Code programmatically」，把 `claude -p` 定位成「Agent SDK 的 CLI 形態」，而不再是一個獨立的 headless 功能；同時新增了 `--bare` 與 `--json-schema`，前者官方明說未來會變成 `-p` 的預設。",
+      "official": "`claude -p`（等同 `--print`）非互動執行；`--output-format` 三選一：`text`（預設）、`json`、`stream-json`。`--allowedTools` 預先核准工具（別名 `--allowed-tools`）。成功離開碼 0、失敗非 0，官方明寫「so your scripts can branch on the exit status」。新增：`--bare` 跳過 hooks／skills／plugins／MCP／auto memory／CLAUDE.md 的自動探索，且該模式不讀 OAuth 憑證與系統 keychain，必須自備 `ANTHROPIC_API_KEY`；`--json-schema` 搭 `--output-format json` 讓結果落在 `structured_output` 欄位；`--include-partial-messages` 搭 `stream-json --verbose` 取得逐 token 串流；JSON 輸出含 `total_cost_usd` 與各模型成本細分。`-p` 不能與 `--bg` 或 `--cloud` 併用，會直接報錯。stdin 自 v2.1.128 起上限 10MB。",
+      "drift": "主課是 Anthropic 官方 Code w/ Claude 場次，錄製時 SDK 還叫 Claude Code SDK。官方遷移指南已載明改名：`@anthropic-ai/claude-code` → `@anthropic-ai/claude-agent-sdk`、`claude-code-sdk` → `claude-agent-sdk`、`ClaudeCodeOptions` → `ClaudeAgentOptions`，且 v0.1.0 起 SDK 預設不再套用 Claude Code 的 system prompt。影片裡的 CLI 指令仍然可跑，但套件名與型別名照抄會裝錯東西。`--bare` 與 `--json-schema` 是影片之後才有的，影片不會提。Edward Donner 那一格用的是新名稱「Claude Agent SDK」，方向對得上現況。Matt Pocock 那一格與本單元的 CLI 主題相關性較弱，它真正對上的是 ch11-u4。",
+      "versions": "查核日 2026-08-06 的 code.claude.com/docs/en/headless 與 agent-sdk/migration-guide。頁面引用的行為分界包含 v2.1.128（stdin 10MB）、v2.1.163（背景任務五秒寬限）、v2.1.182（背景 subagent 等待上限十分鐘）、v2.1.205（`--json-schema` 驗證）、v2.1.211（Windows stdin）、v2.1.214（串流離開等待 30 秒）。",
+      "cost": "`--output-format json` 的回應直接帶 `total_cost_usd` 與每模型細分，官方明說「scripted callers can track spend per invocation without consulting the usage dashboard」——這是本課成本監控最便宜的一條路，不需要另外裝東西。`--bare` 因為不載入 CLAUDE.md 與 MCP，每次呼叫的輸入 token 也明顯較低。",
+      "breaking": [
+        "照抄影片裝 `@anthropic-ai/claude-code` 或 import `claude_code_sdk`，套件已更名",
+        "CI 裡不加 `--bare`，runner 上的 hooks／MCP／CLAUDE.md 會被載入，結果不可重現",
+        "`--bare` 不讀 OAuth 與 keychain，沒設 `ANTHROPIC_API_KEY` 一定失敗",
+        "以為 `-p` 可以配 `--bg` 或 `--cloud`，官方會直接報錯拒絕"
+      ],
+      "caveats": "官方在 `--bare` 的說明裡寫了一句必須告訴讀者的話：「will become the default for `-p` in a future release」。也就是說今天寫的、依賴 CLAUDE.md 被自動載入的 headless 腳本，未來某一版會在你沒改任何東西的情況下靜默改變行為。本課教 `claude -p` 時應該一併教 `--bare`，把「載什麼」寫死成顯式旗標，而不是靠預設值。",
+      "url": "https://code.claude.com/docs/en/headless",
+      "citations": [
+        {
+          "journal": "Claude Code Docs",
+          "title": "Run Claude Code programmatically",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/headless"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Migrate to Claude Agent SDK",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/agent-sdk/migration-guide"
+        }
+      ]
+    },
+    {
+      "unit": "ch10-u2",
+      "name": "在 Actions 裡跑 agent：金鑰、權限與允許的工具",
+      "evidence_grade": "drifted",
+      "summary": "action 已經從 `@beta` 走到 `@v1`，而且是有破壞性的一版：`mode` 輸入被移除、`direct_prompt` 改名 `prompt`、`max_turns` 與 `model` 不再是 `with:` 輸入而要移進 `claude_args`。本單元三支 workflow 教學都錄於改版之前，照抄 YAML 會在 action 解析輸入時就失敗。權限模型那一格也飄了：官方現在為 CI 準備的是 `dontAsk` 模式，不是影片時代的二選一。",
+      "official": "現行版本 `anthropics/claude-code-action@v1`。輸入名稱：`prompt`、`claude_args`、`anthropic_api_key`、`claude_code_oauth_token`、`github_token`、`settings`、`trigger_phrase`、`plugin_marketplaces`、`plugins`、`use_bedrock`／`use_vertex`／`use_foundry`。模式由設定自動判定：沒給 `prompt` 是互動模式（等 `@claude` 觸發詞），給了 `prompt` 是自動化模式。官方範例的 job 權限是 `contents: write`、`pull-requests: write`、`issues: write`、`id-token: write`、`actions: read`，其中 `id-token: write` 是預設 GitHub App 認證所必需，`actions: read` 讓 Claude 讀得到 CI 結果；checkout 用 `actions/checkout@v6`。工具允許清單走 `claude_args` 裡的 `--allowedTools`，或 `settings` 輸入裡的 `permissions.allow` 規則。權限模式方面，官方為「locked-down CI runs」指名的是 `dontAsk`：它自動拒絕所有不在 `permissions.allow`、不在唯讀指令集、也沒被 PreToolUse hook 核准的呼叫，session 永不等輸入。",
+      "drift": "TechWithDavid 主課與「Full Workflow Breakdown」「Complete Guide」兩支 demo 都是 `@beta` 時代的完整走查，YAML 結構已對不上 v1。Net Ninja「Tools & Permissions」講的是互動式 CLI 的權限模型，現在多了 `auto`（分類器背景審核）與 `dontAsk`（只放行預先核准）兩個模式，而 CI 該用的是後者。Nate Herk 那支 pitfall「別再用 bypass permissions」方向正確且官方立場一致（官方警語：`bypassPermissions` 對 prompt injection 毫無防護，只該用在隔離容器），但它推薦的替代品是單一個功能，官方現在給的是兩個用途不同的模式——互動式減少打擾用 `auto`，無人值守的 CI 用 `dontAsk`。",
+      "versions": "查核日 2026-08-06 的 code.claude.com/docs/en/github-actions 與 permission-modes。`@v1` 為現行，`@beta` 需依官方 Upgrade from beta 四步遷移。permission-modes 頁引用的行為分界包含 v2.1.199（`requiresUserInteraction` 於 dontAsk 下被拒）、v2.1.200（`manual` 別名）、v2.1.203／v2.1.211（auto mode 推送規則變更）。",
+      "cost": "官方把成本拆成兩種：GitHub Actions 分鐘數（跑在 GitHub-hosted runner）與 API token。官方列出的壓低手法是把 `--max-turns` 寫進 `claude_args`、設 workflow 層 timeout、用 concurrency 限制並行數、把 CLAUDE.md 寫短（每次執行都會讀）。用 `claude_code_oauth_token` 認證時走訂閱額度而非 API 帳單，這會讓 Actions 的花費從信用卡帳單移到訂閱用量，成本不會消失只是換地方。",
+      "breaking": [
+        "`@beta` 的 `mode:` 輸入已被移除，模式改由有無 `prompt` 自動判定",
+        "`direct_prompt:` 已改名為 `prompt:`",
+        "`max_turns:` 與 `model:` 不再是 with 輸入，要移進 `claude_args`",
+        "漏掉 `id-token: write`，預設的 Claude GitHub App 認證會失敗"
+      ],
+      "caveats": "本單元的 assessment 說「把 `permissions` 改成 `contents: read` 之後 agent 想寫檔會直接失敗」——這條驗證有前提。官方文件寫明：省略 `github_token` 時 action 是以 Claude GitHub App 身分認證，而該 App 本身就持有 Contents 讀寫權。job 層的 `permissions:` 收斂的是 workflow 的 `GITHUB_TOKEN`，未必等於收斂 App 權杖。要讓這個「該被擋就被擋」的實驗成立，必須先明確傳入 `github_token: ${{ secrets.GITHUB_TOKEN }}`，或改用工具層的 `--allowedTools`／`permissions.deny` 來擋。另外官方也提醒：純文字 `prompt` 的 Claude 預設沒有 shell 與 GitHub API 權限，什麼都不開它其實動不了。",
+      "url": "https://code.claude.com/docs/en/github-actions",
+      "citations": [
+        {
+          "journal": "Claude Code Docs",
+          "title": "Claude Code GitHub Actions",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/github-actions"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Choose a permission mode",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/permission-modes"
+        }
+      ]
+    },
+    {
+      "unit": "ch10-u3",
+      "name": "讓 agent 開 PR 而不是直接推 main",
+      "evidence_grade": "drifted",
+      "summary": "本單元的動線（issue 觸發 → agent 開分支 → 送 PR）官方仍完整支援，但支撐這條動線的假設變了：Claude Code 的 auto mode 現在把「推送到工作 repo 的任何分支，含預設分支」列為預設允許，v2.1.203 之前才是預設封鎖。也就是說「agent 不會自己推 main」今天只由 GitHub 的分支保護與你的 deny 規則保證，不再由工具預設保證。另外一條會靜默壞掉的：用預設 `GITHUB_TOKEN` 推出去的 commit 不會觸發後續 workflow，PR 上的必要檢查可能永遠不跑。",
+      "official": "Claude GitHub App 持有 Contents、Issues、Pull requests 的讀寫權，官方說明是「so Claude can create PRs and push changes」。auto mode 的預設允許清單明列：「Pushing to any branch of the repository you're working in, including the default branch」，但名字看起來像部署目標的非預設分支（如 `production`、`gh-pages`）由分類器個案判斷；推送內容仍受其他規則檢查；`permissions.deny` 規則可在任何模式（含 `bypassPermissions`）擋掉特定分支的推送；遠端本身的分支保護照樣生效。雲端 Routines 的行為更嚴：Claude 一律推到 `claude/` 前綴分支，若你的 prompt 指定推去別的分支，遇到「分支受保護」「別人有從該分支開的 PR」「分支上有他人的 commit」三者之一就直接拒絕。官方 troubleshooting 明列：GitHub 不會對以預設 `GITHUB_TOKEN` 產生的 commit 觸發 workflow，若你傳了 `github_token: ${{ secrets.GITHUB_TOKEN }}` 就把它拿掉，讓 action 以 Claude GitHub App 認證，或改傳自訂 App 權杖。",
+      "drift": "主課「Turn GitHub Issues into PRs Automatically」與 Bill Prin 的「AI Pull Requests」示範的動線本身沒過期，但兩者都錄於 auto mode 推送規則放寬之前，影片中「agent 只會開 PR、不會碰 main」這個安心感在今天不成立。Duran 那一格是 GitHub Copilot Coding Agent 的對照組，與 Claude Code 的版本變動無關，不受影響。John Hammond 的「Bypassing Branch Protections with GitHub Actions」是平台層的攻擊面分析，與 Claude 版本無關，仍然有效——而且在 auto mode 放寬之後反而更該看。",
+      "versions": "查核日 2026-08-06 的 code.claude.com/docs/en/permission-modes、github-actions、routines。auto mode 推送規則的分界：v2.1.203 之前任何直接推預設分支都被封鎖；v2.1.203 起改為檢查內容；v2.1.211 起「推任何分支」進入預設允許清單。",
+      "cost": "PR 路線本身不額外花錢，但它會讓每個變更多出一輪 CI。真正的成本陷阱是把 agent 的 PR 設成自動合併：官方 auto mode 把「合併未經人審的 PR」「核准 Claude 自己開的 PR」「停用 CI 檢查」都列為預設封鎖，這三條正好對上本單元 tight 清單裡的第四點，可引用為佐證。",
+      "breaking": [
+        "假設 agent 天生不會推 main：auto mode 現在預設允許推工作 repo 的任何分支含預設分支",
+        "用預設 `GITHUB_TOKEN` 推的 commit 不觸發後續 workflow，PR 的必要檢查可能永遠不跑而卡住",
+        "傳入 `github_token: ${{ secrets.GITHUB_TOKEN }}` 反而讓 CI 不跑，官方 troubleshooting 明列要拿掉",
+        "公開 repo 的 fork PR 拿不到 secrets，工作流會跑不起來而不是報錯"
+      ],
+      "caveats": "本單元 assessment 要學員「開啟分支保護、觸發 agent、確認 main 沒動」，這個實驗今天依然該做，但要誠實說明它驗的是 GitHub 端的防線而不是 Claude 端的自律。要在 Claude 端也有硬邊界，官方給的工具是 `permissions.deny` 規則——它在包含 `bypassPermissions` 在內的所有模式下都生效，是唯一不受權限模式影響的一層。課程應該把「分支保護」與「deny 規則」教成兩道獨立的閘，而不是二選一。",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "citations": [
+        {
+          "journal": "Claude Code Docs",
+          "title": "Choose a permission mode — What the classifier blocks by default",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/permission-modes"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Claude Code GitHub Actions — Troubleshooting",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/github-actions"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Automate work with routines — Repositories and branch permissions",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/routines"
+        }
+      ]
+    },
+    {
+      "unit": "ch11-u1",
+      "name": "排程代理：讓 Claude Code 依 cron 在雲端自己醒來",
+      "evidence_grade": "drifted",
+      "summary": "「關掉筆電也會跑」這件事官方確實支援，但只有一條路：Cloud Routines。官方比較表寫得很死——Cloud「Requires machine on: No」，Desktop 與 `/loop` 都是「Yes」。飄移有三處：官方現在是三條排程路徑而不是影片時代的兩條；雲端 routine 的最短間隔是 1 小時，本單元 tight 清單裡「第一次就排每 5 分鐘一次」在雲端根本設不出來；而且 Routines 仍標示為 research preview，並有一串會讓 `/schedule` 整個消失的前置條件。",
+      "official": "三條路徑的官方比較：Cloud Routines 跑在 Anthropic 雲端，不需要你的機器開著、不需要開著的 session、最短間隔 1 小時、無權限提示（完全自主執行）、沒有本機檔案存取（每次重新 clone）；Desktop 排程跑在你的機器、需要機器醒著但不需要開著 session、最短 1 分鐘、可存取本機檔案；`/loop` 跑在你的機器、需要機器醒著且需要 session 開著、最短 1 分鐘。Routines 用 `claude.ai/code/routines` 網頁、Desktop app 側邊欄的 Routines，或 CLI 的 `/schedule`（別名 `/routines`）建立；`/schedule list`／`update`／`run` 管理現有 routine。觸發器三種可併用：Scheduled、API（POST 到 `/fire` 端點帶 bearer token，需 `anthropic-beta: experimental-cc-routine-2026-04-01` 標頭）、GitHub 事件（僅 Pull request 與 Release 兩類）。自訂 cron 要先在網頁選最接近的 preset，再用 `/schedule update` 設，且低於 1 小時的表達式會被拒絕。一次性排程（one-off）可指定任意未來時間點，觸發後自動停用。",
+      "drift": "主課是 Anthropic 官方頻道的 proactive agent workflow，心智模型仍然對。Nick Saraev「Claude Routines Just Dropped」錄於功能剛上線時，不會涵蓋後來 Desktop app 的 New routine 對話框把 Cloud／Local 拆成兩個選項這件事——這正是本單元最容易搞混的地方，影片幫不上忙。Luke J Byrne「Loops vs Scheduled Tasks」把世界切成兩塊，官方現在切成三塊（Cloud／Desktop／`/loop`），少掉的那一塊剛好是 Desktop。Better Stack 的成本那一格方向對，但官方現在的計費敘述已明確化（見 cost 欄），影片講的未必是現行條款。",
+      "versions": "查核日 2026-08-06 的 code.claude.com/docs/en/routines、scheduled-tasks、desktop-scheduled-tasks。Routines 標示 research preview，「Behavior, limits, and the API surface may change」。`/fire` 端點掛在 `experimental-cc-routine-2026-04-01` beta 標頭下。CLI 行為分界含 v2.1.211（無排程觸發器的 routine 不再回報西元 1 年的下次執行時間）、v2.1.214（routine 收到的 prompt 改以指派任務而非不可信背景通知的框架呈現）。",
+      "cost": "Routines 與互動式 session 一樣消耗訂閱用量，另外還有「每帳號每日可啟動幾次 routine」的上限，可在 `claude.ai/code/routines` 或 `claude.ai/settings/usage` 查看剩餘量。撞到日上限或訂閱用量上限時，有開 usage credits 的組織可用計量超額繼續跑，沒開就直接被拒到下個週期。一次性（one-off）執行不計入每日 routine 上限，但照常消耗訂閱用量。GitHub webhook 事件在 research preview 期間有每 routine 與每帳號的每小時上限，超出的事件會被丟棄。",
+      "breaking": [
+        "雲端 routine 最短間隔 1 小時，設每 5 分鐘會被直接拒絕",
+        "用 Console API key 或 Bedrock／Vertex／Foundry 登入時，`/schedule` 根本不存在（Unknown command）",
+        "設了 DISABLE_TELEMETRY、DO_NOT_TRACK、CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 或 DISABLE_GROWTHBOOK 會讓 `/schedule` 消失",
+        "shell 裡有 ANTHROPIC_API_KEY／ANTHROPIC_AUTH_TOKEN 或 settings.json 有 apiKeyHelper 時，會蓋過 claude.ai 登入而使 `/schedule` 失效"
+      ],
+      "caveats": "兩件必須誠實告知。第一，本單元 assessment 要學員「把觸發時間改成五分鐘後」——這只有走一次性排程（one-off）才做得到，週期性排程最短 1 小時；課程若不講清楚，學員會以為自己設錯了。第二，Routines 執行時「no permission mode picker and no approval prompts」，而且建立時預設把你帳號上所有已連接的 connector 全部帶進去，Claude 可以在執行中使用任何一個 connector 的任何工具（含寫入）而不需要問你。要讓一個 routine 只做該做的事，得手動把不需要的 connector 移掉、並用 cloud environment 收斂網路存取。這是本課「無人值守不等於無人負責」在 Claude 端最具體的落點。另外 routine 是綁在你個人 claude.ai 帳號上的，它做的事都掛你的名字：commit 與 PR 帶你的 GitHub 使用者，Slack／Linear 動作用你的連結帳號。",
+      "url": "https://code.claude.com/docs/en/routines",
+      "citations": [
+        {
+          "journal": "Claude Code Docs",
+          "title": "Automate work with routines",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/routines"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Run prompts on a schedule — Compare scheduling options",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/scheduled-tasks"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Schedule recurring tasks in Claude Code Desktop",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks"
+        }
+      ]
+    },
+    {
+      "unit": "ch11-u2",
+      "name": "用系統 cron 或 launchd 在本機定時叫起 Claude Code",
+      "evidence_grade": "undocumented",
+      "summary": "官方文件從頭到尾沒有教過用系統 cron 或 launchd 呼叫 `claude -p`。官方為「本機定時執行」準備的是 Desktop scheduled tasks，任務描述存成 `~/.claude/scheduled-tasks/<task-name>/SKILL.md`。cron／launchd 這條路是社群做法，能跑，但沒有官方背書，也沒有官方會替你維護的相容性承諾。本單元刻意留白的那一格因此判斷正確——不是找不到好影片，是這個主題官方本來就沒有立場。",
+      "official": "官方本機排程路徑是 Desktop scheduled tasks：在 Desktop app 側邊欄 Routines → New routine → 選 Local。最短間隔 1 分鐘；每個任務有獨立的 permission mode，`~/.claude/settings.json` 的 allow 規則也套用；Manual mode 下遇到沒授權的工具會卡住等你批准，session 留在側邊欄。官方明說「Tasks only run while the desktop app is running and your computer is awake. If your computer sleeps through a scheduled time, the run is skipped.」，可在 Settings → Desktop app → General 開 **Keep computer awake** 防止閒置休眠，但闔上筆電蓋仍會睡。錯過的執行有補跑機制：app 啟動或電腦喚醒時檢查過去七天，只補跑「最近一次錯過的時間」一筆，更舊的全部丟棄。官方對「腳本／CI 呼叫 CLI」的正解是 headless 頁的 `--bare`：跳過 hooks、skills、plugins、MCP servers、auto memory 與 CLAUDE.md 的自動探索，官方理由正是「useful for CI and scripts where you need the same result on every machine」。關鍵一句：`--bare` 模式下 Claude Code 完全不讀 OAuth 憑證與系統 keychain，必須在環境裡設 `ANTHROPIC_API_KEY`。SIGTERM 會中止當前 turn、終止 Bash 指令的整棵行程樹、執行 SessionEnd hooks，並以 143 離開。",
+      "drift": "本單元 pitfall 格誠實留空，這是對的判斷：官方沒有 cron／launchd 文件，YouTube 上也沒有真正示範 CLI agent 在 cron 環境下除錯過程的影片。主課 Allie K Miller 的 cron 設定教學屬社群做法，可用但無官方對照可查；兩支 deep／demo（Anthropic headless、ExamPro）教的 `claude -p` 本身仍然有效。真正的落差是：影片時代還沒有 `--bare`，而 `--bare` 恰好是官方對「非互動環境跟你的互動 shell 不一樣」這個問題唯一的正式答案。",
+      "versions": "查核日 2026-08-06 的 code.claude.com/docs/en/headless 與 desktop-scheduled-tasks。`--bare` 的官方註記：「is the recommended mode for scripted and SDK calls, and will become the default for `-p` in a future release」。行為分界含 v2.1.163（背景 Bash 任務於結果回傳後約五秒被終止）、v2.1.182（背景 subagent 等待預設上限十分鐘，可用 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` 調整）。",
+      "cost": "本機 cron 沒有平台費用，成本全在 token。因為 cron 排程通常設得比人想像的密，而且失敗時會安靜重跑，這條路的帳單風險比雲端排程高——雲端 routine 至少有每日執行上限擋著，cron 什麼都不擋。用 `--output-format json` 取 `total_cost_usd` 寫進 log，是這條路唯一可行的成本可觀測手段。",
+      "breaking": [
+        "`--bare` 不讀 OAuth 與 keychain，cron 環境沒設 `ANTHROPIC_API_KEY` 一定失敗",
+        "不加 `--bare` 則會載入你機器上的 hooks／MCP／CLAUDE.md，跑起來跟手動測試不一樣",
+        "在互動模式而非 `-p` 呼叫，排程一觸發就卡在等待輸入直到逾時",
+        "腳本啟動的背景 Bash 任務會在最終結果回傳後約五秒被終止，長跑服務留不住"
+      ],
+      "caveats": "這一單元的替代路徑要寫得具體，官方文件給得出三條：(1) 想要「本機、有檔案存取、不必自己搞 PATH」——用 Desktop scheduled tasks，但務必告訴學員它有硬限制：電腦睡著就跳過該次執行、闔蓋一定睡、醒來只補跑最近一次錯過的、七天以外的直接丟棄。(2) 堅持走 cron／launchd——照 headless 頁把 `--bare` 加上，並顯式設定 `ANTHROPIC_API_KEY`；這一步同時解掉了 PATH 與認證兩個坑，而後者是絕大多數人不會想到的。(3) 環境地雷本身（PATH、cwd、非互動 shell）屬作業系統範疇，去讀 `man 5 crontab` 與 `man launchd.plist`，腳本開頭寫死絕對路徑。最後要誠實說：如果目標是「關掉電腦也要跑」，本機這條路在定義上就做不到，該走 ch11-u1 的 Cloud Routines。",
+      "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks",
+      "citations": [
+        {
+          "journal": "Claude Code Docs",
+          "title": "Schedule recurring tasks in Claude Code Desktop",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Run Claude Code programmatically — Start faster with bare mode",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/headless"
+        }
+      ]
+    },
+    {
+      "unit": "ch11-u3",
+      "name": "Hooks：在事件發生的當下自動反應",
+      "evidence_grade": "drifted",
+      "summary": "Hooks 的機制沒變，但表面積擴張了一個量級：官方現在列出 31 種事件，而影片時代常講的大約是其中八到九種；hook 的型別也從只有 `command` 擴成 `command`／`http`／`mcp_tool`／`prompt`／`agent` 五種。兩個會讓影片做法當場壞掉的變更：`/hooks` 已改成唯讀瀏覽器，不能再從裡面新增或編輯；hook 自 v2.1.139 起沒有 controlling terminal，寫 `/dev/tty` 會失敗，桌面通知要改用 `terminalSequence` 欄位。",
+      "official": "31 個事件：SessionStart、Setup、UserPromptSubmit、UserPromptExpansion、PreToolUse、PermissionRequest、PermissionDenied、PostToolUse、PostToolUseFailure、PostToolBatch、Notification、MessageDisplay、SubagentStart、SubagentStop、TaskCreated、TaskCompleted、Stop、StopFailure、TeammateIdle、InstructionsLoaded、ConfigChange、CwdChanged、DirectoryAdded、FileChanged、WorktreeCreate、WorktreeRemove、PreCompact、PostCompact、Elicitation、ElicitationResult、SessionEnd。設定結構是 `hooks` → 事件名 → `matcher` + `hooks` 陣列。離開碼語義：0 成功並解析 stdout 的 JSON；2 阻擋（PreToolUse 擋工具呼叫、UserPromptSubmit 退回提示、Stop／SubagentStop 擋停止等）；其他碼為非阻擋錯誤，動作照跑，只把 stderr 第一行顯示在 transcript。逾時預設 600 秒，`UserPromptSubmit` 30 秒、`MessageDisplay` 10 秒、`prompt` 型 30 秒、`agent` 型 60 秒；SessionEnd hooks 共用 1.5 秒預算。matcher 支援精確比對與 regex，v2.1.191 起 `|` 與 `,` 可互換。`/hooks` 是唯讀選單，官方明寫「To add, modify, or remove hooks, edit your settings JSON directly or ask Claude to make the change.」安全面新增 `allowedHttpHookUrls`（HTTP hook 網址白名單）、`httpHookAllowedEnvVars`、`allowManagedHooksOnly`（管理員可封鎖使用者／專案／plugin hooks），以及 v2.1.218 起專案 subagent 的 frontmatter hooks 需要 workspace trust 才會執行。",
+      "drift": "IndyDevDan 的主課逐事件實作，深度撐得住，但它涵蓋的事件集合是今天的一小塊；`PostToolUseFailure`、`StopFailure`、`PermissionRequest`、`PermissionDenied`、`TaskCompleted`、`ConfigChange`、`FileChanged` 這些對無人值守最有用的事件，影片時代還不存在。官方三分鐘總覽與 Greg Baugues 的最小可行寫法在概念層仍然對得上。Joe Rhew「任務跑完通知你」這一格風險最高：這類影片常見的做法是把終端跳脫序列寫進 `/dev/tty`，而該路徑自 v2.1.139 起已不可用，照做會靜默沒有通知。",
+      "versions": "查核日 2026-08-06 的 code.claude.com/docs/en/hooks 與 hooks-guide。頁面自列的行為分界：v2.1.139（hook 無 controlling terminal）、v2.1.141（`terminalSequence` 取代 `/dev/tty`）、v2.1.191（matcher 逗號分隔）、v2.1.195（matcher 支援連字號）、v2.1.196（所有 hook 輸入加上 `prompt_id`）、v2.1.198（`agent_needs_input` 與 `agent_completed` 兩個 Notification matcher）、v2.1.199（SessionStart／Setup／SubagentStart 的 exit 2 stderr 會顯示）、v2.1.214（`Edit(src/**)` 只比對工作目錄下的 src）、v2.1.218（subagent frontmatter hooks 需 workspace trust）。",
+      "cost": "`command`、`http`、`mcp_tool` 三種 hook 不花 token。但 `prompt` 與 `agent` 兩種新型別會呼叫模型來做判斷，每次觸發都是一次額外的 API 呼叫；掛在 PreToolUse 這種高頻事件上，token 成本會隨工具呼叫次數線性上升。無人值守情境要特別注意這一點：一個掛在 PostToolUse 的 agent hook，在一次長跑任務裡可能被觸發幾十次。",
+      "breaking": [
+        "`/hooks` 已改為唯讀瀏覽器，影片示範的互動式新增／編輯精靈已不存在",
+        "hook 沒有 controlling terminal，寫 `/dev/tty` 會失敗，通知要改用 `terminalSequence` 欄位",
+        "`exit 1` 是非阻擋錯誤，動作照跑；要真的擋下來必須 `exit 2`",
+        "SessionEnd hooks 共用 1.5 秒預算，收尾腳本太慢會被砍掉"
+      ],
+      "caveats": "本單元 assessment 說「把腳本最後改成 exit 1 再跑一次，觀察 Claude Code 有沒有把 hook 失敗訊息顯示出來」——依官方語義，非零非 2 的離開碼只會把 **stderr 的第一行** 顯示在 transcript。腳本若只是 `exit 1` 而沒往 stderr 寫任何東西，畫面上什麼都不會出現，學員會以為 hook 沒被觸發。課程要補一句：測試腳本請寫成 `echo \"hook failed\" >&2; exit 1`。另外 tight 清單第四點（把 hook 當安全邊界，但輸入本身可能帶注入）與官方立場一致——官方在 CLAUDE.md 頁明說要硬擋動作就用 PreToolUse hook，但 hook 拿到的 tool input 本身是不可信資料，這兩件事必須分開講。",
+      "url": "https://code.claude.com/docs/en/hooks",
+      "citations": [
+        {
+          "journal": "Claude Code Docs",
+          "title": "Hooks reference",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/hooks"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Automate actions with hooks",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/hooks-guide"
+        }
+      ]
+    },
+    {
+      "unit": "ch11-u4",
+      "name": "CLAUDE.md 與 subagent：讓無人值守的 agent 知道規矩",
+      "evidence_grade": "drifted",
+      "summary": "CLAUDE.md 的位置、優先序、`@` 匯入與 200 行建議上限都還在，`CLAUDE.local.md` 也沒被淘汰。但官方文件已經長出兩塊影片時代沒有的東西：`.claude/rules/` 的路徑範圍規則（用 `paths:` frontmatter 只在 Claude 讀到相符檔案時才載入），以及預設開啟的 auto memory。subagent 這邊有一個會當場對不上的變更：`/agents` 自 v2.1.198 起不再開啟互動式建立精靈，只印出一行提示叫你自己編 `.claude/agents/`。",
+      "official": "CLAUDE.md 四層由廣到窄：Managed policy（macOS `/Library/Application Support/ClaudeCode/CLAUDE.md`）、User `~/.claude/CLAUDE.md`、Project `./CLAUDE.md` 或 `./.claude/CLAUDE.md`、Local `./CLAUDE.local.md`。官方建議「target under 200 lines per CLAUDE.md file」，並明說「Longer files consume more context and reduce adherence」。`@path/to/import` 遞迴匯入最多四層；反引號包住的 `@` 不會觸發匯入。官方對本單元最關鍵的一句：「Claude treats them as context, not enforced configuration. To block an action regardless of what Claude decides, use a PreToolUse hook instead.」以及「CLAUDE.md content is delivered as a user message after the system prompt, not as part of the system prompt itself.」Claude Code 讀 `CLAUDE.md` 不讀 `AGENTS.md`，要共用得用 `@AGENTS.md` 匯入或 symlink。auto memory 預設開啟，存在 `~/.claude/projects/<project>/memory/`，`MEMORY.md` 只載入前 200 行或 25KB。subagent 檔案放 `.claude/agents/` 或 `~/.claude/agents/`，YAML frontmatter 僅 `name` 與 `description` 必填，可選欄位含 `tools`、`disallowedTools`、`model`、`permissionMode`、`maxTurns`、`skills`、`mcpServers`、`hooks`、`memory`、`background`、`effort`、`isolation`、`color`、`initialPrompt`。",
+      "drift": "Gary Chen 的中文 CLAUDE.md 教學是全課最新的一支之一，分層與反模式的講法對得上官方，但官方文件現在把「大檔案該怎麼拆」的正解指向 `.claude/rules/` 的 `paths:` 範圍規則，而不只是 `@` 匯入——官方甚至明說匯入「helps organization but doesn't reduce context, since imported files load at launch」，這是很多教學會講反的一點。官方三分鐘的 The CLAUDE.md file 概念層仍成立。Net Ninja「Subagents」錄於 `/agents` 精靈還在的時代，照著操作會看到一則提示而不是精靈。Matt Pocock 那支 pitfall（別用 CLAUDE.md 去逼 Claude 用對 CLI）判定為完全對得上現況——官方自己就寫了同一件事，這一格是本組唯一與官方立場字面吻合的影片。",
+      "versions": "查核日 2026-08-06 的 code.claude.com/docs/en/memory 與 sub-agents。行為分界：v2.1.178（巢狀 `.claude/agents/` 同名時取離工作目錄最近者；auto mode 於 subagent 啟動前就評估任務描述）、v2.1.196（`CLAUDE_CODE_SUBAGENT_MODEL=inherit` 等同未設）、v2.1.198（`/agents` 移除互動精靈；subagent 預設在背景執行）、v2.1.206（`/doctor` 會提出 CLAUDE.md 精簡建議）、v2.1.211（auto memory 的行數計算排除 frontmatter 與 HTML 註解）、v2.1.218（subagent `name` 不得含 `:`）。",
+      "cost": "CLAUDE.md 每個 session 都完整載入並計入輸入 token，官方在 GitHub Actions 頁把「Keep your CLAUDE.md concise」直接列為省錢手段。`.claude/rules/` 的 `paths:` 規則只在 Claude 讀到相符檔案時才進 context，是把大型規則集的 token 成本攤掉的官方做法。subagent 方向：官方明列「Control costs by routing tasks to faster, cheaper models like Haiku」，`model: haiku` 是可直接寫在 frontmatter 的成本槓桿。auto memory 的 `MEMORY.md` 每個 session 載入前 200 行或 25KB，是一筆常被忽略的固定開銷。",
+      "breaking": [
+        "`/agents` 的互動式建立精靈已於 v2.1.198 移除，照影片操作只會看到一行提示",
+        "把「禁止推 main」只寫進 CLAUDE.md：官方明說那是 context 不是強制設定，要硬擋得用 PreToolUse hook 或 `permissions.deny`",
+        "subagent 自 v2.1.198 起預設在背景執行，背景會被砍掉大部分內建工具，同一份定義在前景／背景解析出的工具不同",
+        "subagent 的 `name` 不能含 `:`（保留給 plugin 命名空間），v2.1.218 起含冒號的檔案不會被載入"
+      ],
+      "caveats": "本單元 assessment 要學員用「新 session 只下一句話」驗證 CLAUDE.md 有沒有生效，這個方法本身很好，但要誠實補上兩件事。第一，官方明確定位 CLAUDE.md 是 context 而非強制設定，所以「三項全中」永遠不是保證，只是機率提高；真正要保證的規矩必須落到 hook 或 deny 規則。第二，auto memory 預設開著，Claude 會自己往 `~/.claude/projects/<project>/memory/` 寫東西並在下次 session 載入——所以「乾淨的專案、全新 session」在同一個 repo 裡其實不會真的乾淨，重複實驗時要先用 `/memory` 檢查它記了什麼，否則你在測的可能是 auto memory 而不是你寫的 CLAUDE.md。另外主 session 的 auto memory 不會載進 subagent，subagent 想跨 session 記東西得自己開 `memory` 欄位。",
+      "url": "https://code.claude.com/docs/en/memory",
+      "citations": [
+        {
+          "journal": "Claude Code Docs",
+          "title": "How Claude remembers your project",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/memory"
+        },
+        {
+          "journal": "Claude Code Docs",
+          "title": "Create custom subagents",
+          "year": 2026,
+          "url": "https://code.claude.com/docs/en/sub-agents"
+        }
+      ]
+    },
+    {
+      "unit": "ch12-u3",
+      "name": "結構化日誌與告警：讓系統主動來找你",
+      "evidence_grade": "drifted",
+      "summary": "原則層沒有落差：結構化、分級、關聯 ID、四大黃金訊號、告警疲勞這些主張與現行文件完全相容，Cloudflare 官方甚至直接背書「JSON 物件會被自動抽欄位並索引」，正是本單元「結構化才查得到」的實證。飄移在 Workers 那一格：Workers Observability 已經從當初的新功能預覽變成有計費、有保留期上限的正式產品，而「New in Workers Observability」這支影片錄於那之前，不會提到 7 天保留、採樣率與每百萬 $0.60 的超額費。",
+      "official": "在 wrangler 設定啟用：`observability.enabled: true`、`observability.head_sampling_rate`（1 = 100% 採樣）、`observability.logs.invocation_logs`。保留期最長 7 天，Free 方案 3 天。單筆 log 上限 256KB，帳號每日上限 50 億筆。計費：Free 每日含 20 萬筆；付費方案每月含 2,000 萬筆，超出每百萬 $0.60，自 2025-04-21 起開始計費。官方說明結構化日誌的價值在於「automatically extracts the fields and indexes them intelligently in the database」，因此 JSON 欄位可直接依 key 查詢，不必做文字比對，且支援無限基數（cardinality）欄位的過濾。Workers Observability 總覽頁涵蓋 Workers Logs、即時日誌、Tail Workers、Logpush（送到 R2／S3 或第三方 logging 服務）、Traces、Metrics and Analytics、Query Builder，以及 OpenTelemetry／OTLP 匯出。",
+      "drift": "主課（12 Logging Best Practices）、IBM 的四大黃金訊號、Grafana 的告警疲勞三格都是語言與平台中立的原則，沒有落差。Sentry Cron Monitoring 那一格處理的是「根本沒執行」的偵測，Workers Logs 本質上做不到這件事（它只記錄有發生的執行），所以這一格不但沒過期，還補上了 Cloudflare 那一格的結構性缺口。真正飄移的只有 Cloudflare Developers 的「New in Workers Observability」：影片時代的重點是「有這個新東西了」，今天讀者需要知道的是「它保留幾天、要在 wrangler 寫什麼、超過多少會開始收費」。",
+      "versions": "查核日 2026-08-06 的 developers.cloudflare.com/workers/observability 與 .../logs/workers-logs/。Workers Logs 計費起算日為 2025-04-21，保留期與價目為查核日的現行條款。",
+      "cost": "這是本單元最需要補進去的一段。Workers Logs 免費方案每日 20 萬筆、保留 3 天；付費方案每月含 2,000 萬筆、保留 7 天，超出部分每百萬筆 $0.60。一個每分鐘執行、每次寫五筆結構化 log 的排程任務，一個月約 21.6 萬筆，仍在含量內；但把 log 加細到每次二三十筆，或把它掛上高流量端點，就會開始付超額。`head_sampling_rate` 是唯一的節流旋鈕，但它是雙面刃——見 breaking。",
+      "breaking": [
+        "Workers Logs 只保留 7 天（免費方案 3 天），當長期稽核軌跡用會在第 8 天發現查不到",
+        "沒在 wrangler 寫 `observability.enabled: true`，就完全沒有 log 可查",
+        "`head_sampling_rate` 小於 1 時，你要查的那一次失敗可能根本沒被採樣進來",
+        "單筆 log 超過 256KB 會被截斷，把整包 payload 塞進 log 會查不到後半段"
+      ],
+      "caveats": "要誠實告訴讀者三件事。第一，Workers Logs 是短期偵錯工具不是稽核系統，7 天以外的需求得走 Logpush 送到 R2／S3 或第三方。第二，本單元 assessment 的下半段——「關掉排程一整個週期，確認十分鐘內收到『這次沒跑』的通知」——沒有任何日誌系統做得到，包含 Workers Logs；它只能記錄發生過的事。要偵測「沒發生」必須靠心跳／dead man's switch，這正是 Sentry Cron Monitoring 那一格的職責，課程的組合是對的，但兩者的分工要講明白，否則學員會以為裝了日誌就等於有監控。第三，採樣率預設值會直接決定你事後查不查得到那一次失敗，這個取捨要在教學時明講，而不是等學員在事故當下才發現。",
+      "url": "https://developers.cloudflare.com/workers/observability/logs/workers-logs/",
+      "citations": [
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Workers Logs",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/observability/logs/workers-logs/"
+        },
+        {
+          "journal": "Cloudflare Docs",
+          "title": "Workers Observability",
+          "year": 2026,
+          "url": "https://developers.cloudflare.com/workers/observability/"
+        }
+      ]
+    }
+  ]
+}
