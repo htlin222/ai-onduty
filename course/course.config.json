@@ -2,23 +2,23 @@
   "$schema": "../src/build/course.schema.json",
   "site": {
     "project": "ai-onduty",
-    "name": "無人值守",
+    "name": "AI 自動化工作流：困難部分",
     "url": "https://ai-onduty.pages.dev",
     "locale": "zh-Hant",
     "ogLocale": "zh_TW",
     "brandIcon": "bot",
-    "title": "無人值守 — GitHub Actions、Cloudflare Cron 與 Claude Code 排程的自動化課程",
-    "description": "從第一個 workflow 綠燈，到 Cloudflare Cron Triggers、有狀態的排程、把 Claude Code 放進 CI 自己跑。49 個單元教你部署一個你不在也會上班的自動化，而且每支影片都標了在 2026 年還能不能照做。",
-    "ogDescription": "觸發器、執行環境、狀態、憑證、可觀測性——把 AI 從你手上的工具，變成一個有排程、有 CI、會自己 commit 的同事。49 單元、29 題官方文件時效查核，其中 17 題發現影片做法已經跟官方文件對不上。",
+    "title": "AI 自動化工作流：困難部分 — GitHub Actions、Cloudflare Cron 與 Claude Code 排程",
+    "description": "把提示詞串成一條流程是簡單的部分；讓它在你不在的時候仍然準時、仍然有權限、壞了還會來找你，才是困難的部分。13 章 49 單元，涵蓋觸發器、執行環境、狀態、憑證與可觀測性，而且每支影片都標了在 2026 年還能不能照做。",
+    "ogDescription": "會動，和不用你在場，是兩回事。GitHub Actions CI/CD、Cloudflare Cron Triggers、Claude Code 排程——49 單元、29 題官方文件時效查核，其中 17 題發現影片做法已經跟官方文件對不上。",
     "keywords": [
+      "AI 自動化",
+      "自動化工作流",
       "GitHub Actions",
       "CI/CD",
       "Cloudflare Workers",
       "Cron Triggers",
       "Claude Code",
-      "自動化",
-      "排程",
-      "無伺服器"
+      "排程"
     ],
     "audience": "想把重複工作交給機器、但不想從零學 DevOps 的工程師與技術型工作者",
     "about": [
@@ -34,7 +34,7 @@
     ]
   },
   "hero": {
-    "eyebrow": "自學課程",
+    "eyebrow": "自學課程 · 困難部分",
     "heading": "把工作交出去，然後真的不用在場",
     "lede": "十三個章節、{lessonUnits} 個單元，從第一個 workflow 綠燈一路做到 Cloudflare Cron 與 Claude Code 排程，涵蓋 {problems} 項核心能力。每個單元都告訴你三件事：<strong>怎麼確認你真的會了</strong>、<strong>該踩哪些坑</strong>，以及<strong>這支影片的做法在 2026 年還成不成立</strong>。"
   },
