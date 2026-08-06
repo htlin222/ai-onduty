@@ -40,7 +40,9 @@ e2e: build ## paywall 端對端流程並截圖到 .tmp/paywall-shots（需要 Ch
 	@NODE_PATH=$$(npm root -g) node tests/e2e-paywall.cjs; \
 		status=$$?; kill `cat .tmp/serve.pid` 2>/dev/null; rm -f .tmp/serve.pid; exit $$status
 
-verify: ## 重驗所有影片連結與 PubMed 引用（打真實 API，會跑一陣子）
+# 相依 build：verify_links.py 讀的是 dist/course.json，全新 checkout 沒有 dist/。
+# 少了這行，排程在 CI 上第一次跑就會 FileNotFoundError（實際發生過）。
+verify: build ## 重驗所有影片連結與引用網址（打真實 API，會跑一陣子）
 	$(PY) src/build/verify_links.py
 	$(PY) src/build/verify_refs.py
 
