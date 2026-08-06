@@ -36,7 +36,7 @@
   "hero": {
     "eyebrow": "自學課程",
     "heading": "把工作交出去，然後真的不用在場",
-    "lede": "十三個章節、{units} 個單元，從第一個 workflow 綠燈一路做到 Cloudflare Cron 與 Claude Code 排程，涵蓋 {problems} 項核心能力。每個單元都告訴你三件事：<strong>怎麼確認你真的會了</strong>、<strong>該踩哪些坑</strong>，以及<strong>這支影片的做法在 2026 年還成不成立</strong>。"
+    "lede": "十三個章節、{lessonUnits} 個單元，從第一個 workflow 綠燈一路做到 Cloudflare Cron 與 Claude Code 排程，涵蓋 {problems} 項核心能力。每個單元都告訴你三件事：<strong>怎麼確認你真的會了</strong>、<strong>該踩哪些坑</strong>，以及<strong>這支影片的做法在 2026 年還成不成立</strong>。"
   },
   "ui": {
     "searchPlaceholder": "搜尋單元、指令或技術名詞…",
@@ -56,18 +56,13 @@
     "stats": [
       {
         "icon": "layers",
-        "field": "units",
+        "field": "lesson_units",
         "label": "個單元"
       },
       {
         "icon": "clock",
         "field": "duration",
         "label": "課程時長"
-      },
-      {
-        "icon": "book-open",
-        "field": "lesson_units",
-        "label": "堂主課"
       },
       {
         "icon": "film",
@@ -371,10 +366,10 @@
     "title": "這門課的立場",
     "intro": "在做這門課之前，我們先把四個最根本的問題丟回官方文件查證：GitHub Actions 的 schedule 準時嗎？Cloudflare Cron Triggers 保證執行嗎？把 AI agent 放進 CI 的真正難題是什麼？以及——一個沒人看的自動化壞掉了，你要多久才會發現？答案都不太好聽，但把它講清楚，比賣一個「設定好就一勞永逸」的承諾誠實得多。以下每一條結論都附官方文件連結，你可以自己去查。",
     "verdicts": {
-      "concept-1": "GitHub Actions 的 schedule 是「盡力而為」，不是準時鬧鐘，而且會自己休眠。",
-      "concept-2": "Cloudflare Cron Triggers 比 Actions 準，但仍不保證恰好一次。",
-      "concept-3": "把 agent 放進 CI，難的從來不是排程，是權限邊界與提示注入。",
-      "concept-4": "無人值守真正的成本不在建置，在於它壞掉時沒人知道。"
+      "concept-1": "官方自己寫了會延遲、會被丟棄、會休眠——所以「設好 cron 就不用管」從一開始就不成立。",
+      "concept-2": "文件把語法寫得很清楚，唯獨對執行保證隻字未提；而免費方案每次觸發只有 10 毫秒 CPU 時間。",
+      "concept-3": "工具預設已經不再擋 agent 推預設分支，防線只剩你自己設的權限與分支保護。",
+      "concept-4": "沒有任何平台會在「該跑卻沒跑」時通知你——那是預設不存在的功能，要自己接。"
     },
     "outroTitle": "所以這門課的定位是什麼？",
     "outro": "這門課教的是<strong>把一件重複的事，交給一個會在你不在時執行、而且壞了會叫你的系統</strong>。它不承諾「設定一次就永遠不用管」——那是自動化最貴的謊言。排程會延遲、額度會用完、憑證會過期、上游 API 會改、agent 會把 token 燒光。真正的無人值守不是沒人管，是<strong>把「有人要管」的部分縮小到幾分鐘、而且讓系統主動來找你</strong>。所以 CH12 生產化不是選修，是這門課的終點。"
@@ -402,14 +397,14 @@
     "stanceLede": "我們把四個最根本的問題丟回官方文件查證，答案沒有想像中好聽。與其等你的排程漏跑三天才發現，不如一開始就講清楚。",
     "chaptersTitle": "十三個章節，從第一個綠燈到自己會叫的系統",
     "ctaTitle": "準備好就開始",
-    "ctaLede": "{units} 個單元、{videos} 支影片，全部免費。進度存在你自己的瀏覽器裡，沒有帳號、沒有後端。"
+    "ctaLede": "{lessonUnits} 個單元、{drillUnits} 支延伸影片，全部免費。進度存在你自己的瀏覽器裡，沒有帳號、沒有後端。"
   },
   "footer": {
     "disclaimer": "<strong>時效聲明。</strong>這是一門靠第三方 YouTube 影片組成的策展課程，而 CI/CD 與雲端平台的介面、指令與計費<strong>變動得比影片下架還快</strong>。每個單元的「時效查核」反映的是查核當下對照官方文件的結果，不等於此刻仍然成立。動手前請以各平台官方文件為準；牽涉金鑰、部署權限與計費額度的操作，請先在測試用的 repo 與帳號上跑過。",
     "credits": "影片為 YouTube 上第三方創作者的作品，版權歸原頻道所有，本站僅提供連結。"
   },
   "llms": {
-    "summary": "這是一門免費的線上自學課程，主題是無人值守的自動化：GitHub Actions CI/CD、Cloudflare Workers Cron Triggers，以及把 Claude Code 排程起來自己執行。共 {units} 個單元、{problems} 項核心能力。所有影片皆為 YouTube 上第三方創作者的作品，本站僅提供策展與連結。",
+    "summary": "這是一門免費的線上自學課程，主題是無人值守的自動化：GitHub Actions CI/CD、Cloudflare Workers Cron Triggers，以及把 Claude Code 排程起來自己執行。共 {lessonUnits} 個單元、{problems} 項核心能力。所有影片皆為 YouTube 上第三方創作者的作品，本站僅提供策展與連結。",
     "stanceIntro": "課程中 {evidence} 個主題全部對照官方文件做過時效查核，結果照實呈現，包含對課程本身不利的部分：",
     "stanceConclusion": "簡言之：排程與 CI 都是「盡力而為」而非「保證準時」，把 AI agent 放進無人值守流程的難題在權限與提示注入而非排程本身，而自動化真正的成本是它壞掉時沒人知道。這門課的終點是可觀測性，不是設定檔。",
     "disclaimer": "CI/CD 與雲端平台的介面與計費變動極快，時效查核僅反映查核當下的官方文件狀態。動手前請以官方文件為準。"
